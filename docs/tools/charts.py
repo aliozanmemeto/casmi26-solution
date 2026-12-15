@@ -74,40 +74,40 @@ KERNELS = [  # (label, public, private, note)
     ('v13tabrfg', .469, .398, 'final'), ('Rebuild of v13tabrfg', .455, .428, 'new seeds'),
 ]
 def chart_scores(t, title):
-    W, L, R = 820, 280, 40          # width, left edge of plot, right margin
-    top, rowh = 108, 34
-    H = top + rowh * len(KERNELS) + 64
+    W, L, R = 860, 300, 40          # width, left edge of plot, right margin
+    top, rowh = 124, 36
+    H = top + rowh * len(KERNELS) + 70
     x0, x1 = 0.38, 0.48
     X = lambda v: L + (v - x0) / (x1 - x0) * (W - L - R)
-    b = [text(24, 34, title, 17, t['ink'], weight=600),
-         text(24, 56, 'Ten kernels of our final lineage. The public board kept them within 0.020 of each other;', 13, t['ink2']),
-         text(24, 74, 'the private board scored the rebuild highest and our two finals near the bottom.', 13, t['ink2'])]
+    b = [text(24, 34, title, 20, t['ink'], weight=600),
+         text(24, 60, 'Ten kernels of our final lineage. The public board kept them within 0.020 of each other;', 15, t['ink2']),
+         text(24, 81, 'the private board scored the rebuild highest and our two finals near the bottom.', 15, t['ink2'])]
     # legend
     lx = L
-    b.append(f'<circle cx="{lx + 6}" cy="92" r="5" fill="{t["surface"]}" stroke="{t["muted"]}" stroke-width="2"/>')
-    b.append(text(lx + 18, 96.5, 'Public leaderboard', 13, t['ink2']))
-    b.append(f'<circle cx="{lx + 166}" cy="92" r="5.5" fill="{t["accent"]}"/>')
-    b.append(text(lx + 178, 96.5, 'Private leaderboard (final standings)', 13, t['ink2']))
+    b.append(f'<circle cx="{lx + 6}" cy="104" r="5" fill="{t["surface"]}" stroke="{t["muted"]}" stroke-width="2"/>')
+    b.append(text(lx + 18, 109, 'Public leaderboard', 15, t['ink2']))
+    b.append(f'<circle cx="{lx + 186}" cy="104" r="5.5" fill="{t["accent"]}"/>')
+    b.append(text(lx + 198, 109, 'Private leaderboard (final standings)', 15, t['ink2']))
     plot_top, plot_bot = top, top + rowh * len(KERNELS)
     for k in range(6):  # gridlines and ticks .38 .. .48
         v = x0 + k * 0.02; x = X(v)
         b.append(f'<line x1="{x:.1f}" y1="{plot_top}" x2="{x:.1f}" y2="{plot_bot}" stroke="{t["grid"]}" stroke-width="1"/>')
-        b.append(text(x, plot_bot + 20, f'{v:.2f}', 12, t['ink2'], 'middle'))
-    b.append(text((L + W - R) / 2, plot_bot + 44, 'Score (mean reciprocal rank at 25)', 12, t['ink2'], 'middle'))
+        b.append(text(x, plot_bot + 22, f'{v:.2f}', 14, t['ink2'], 'middle'))
+    b.append(text((L + W - R) / 2, plot_bot + 48, 'Score (mean reciprocal rank at 25)', 14, t['ink2'], 'middle'))
     for i, (lab, pub, prv, note) in enumerate(KERNELS):
         y = top + rowh * i + rowh / 2
         if i == len(KERNELS) - 1:
             b.append(f'<line x1="24" y1="{y - rowh / 2:.1f}" x2="{W - R}" y2="{y - rowh / 2:.1f}" stroke="{t["axis"]}" stroke-width="1"/>')
-        b.append(text(24, y + 4.5, lab, 13, t['ink'], weight=600 if note else 400))
+        b.append(text(24, y + 5, lab, 15, t['ink'], weight=600 if note else 400))
         if note:
-            b.append(text(L - 12, y + 4.5, note, 12, t['ink2'], 'end'))
+            b.append(text(L - 12, y + 4.5, note, 14, t['ink2'], 'end'))
         b.append(f'<line x1="{X(prv):.1f}" y1="{y:.1f}" x2="{X(pub):.1f}" y2="{y:.1f}" stroke="{t["axis"]}" stroke-width="1.5"/>')
         b.append(f'<circle cx="{X(pub):.1f}" cy="{y:.1f}" r="5" fill="{t["surface"]}" stroke="{t["muted"]}" stroke-width="2"/>')
         b.append(f'<circle cx="{X(prv):.1f}" cy="{y:.1f}" r="7.5" fill="{t["surface"]}"/>')   # 2px surface ring
         b.append(f'<circle cx="{X(prv):.1f}" cy="{y:.1f}" r="5.5" fill="{t["accent"]}"/>')
         if note:  # selective direct labels: finals and the rebuild
-            b.append(text(X(prv) - 12 if prv < pub else X(prv) + 12, y + 4.5, fmt(prv), 12, t['ink'], 'end' if prv < pub else 'start', 600))
-            b.append(text(X(pub) + 12, y + 4.5, fmt(pub), 12, t['ink2']))
+            b.append(text(X(prv) - 12 if prv < pub else X(prv) + 12, y + 4.5, fmt(prv), 14, t['ink'], 'end' if prv < pub else 'start', 600))
+            b.append(text(X(pub) + 12, y + 4.5, fmt(pub), 14, t['ink2']))
     return svg_wrap(W, H, b, t, title)
 
 # ---------- chart 2: rebuild minus production ----------
@@ -118,27 +118,27 @@ ROWS = [  # (label, sublabel, delta, lo, hi)
     ('Private leaderboard', 'one submission each, no interval', 0.428 - 0.398, None, None),
 ]
 def chart_rebuild(t, title):
-    W, L, R = 820, 270, 40
-    top, rowh = 116, 46
-    H = top + rowh * len(ROWS) + 66
+    W, L, R = 860, 300, 40
+    top, rowh = 128, 50
+    H = top + rowh * len(ROWS) + 72
     x0, x1 = -0.02, 0.035
     X = lambda v: L + (v - x0) / (x1 - x0) * (W - L - R)
-    b = [text(24, 34, title, 17, t['ink'], weight=600),
-         text(24, 56, 'Same code and data, every model retrained with new seeds. Our CV board could not tell the two', 13, t['ink2']),
-         text(24, 74, 'apart; a single leaderboard submission of each moved by −0.014 (public) and +0.030 (private).', 13, t['ink2'])]
+    b = [text(24, 34, title, 20, t['ink'], weight=600),
+         text(24, 60, 'Same code and data, every model retrained with new seeds. Our CV board could not tell the two', 15, t['ink2']),
+         text(24, 81, 'apart; a single leaderboard submission of each moved by −0.014 (public) and +0.030 (private).', 15, t['ink2'])]
     plot_top, plot_bot = top, top + rowh * len(ROWS)
     for k in range(6):
         v = -0.02 + 0.01 * k; x = X(v)
         b.append(f'<line x1="{x:.1f}" y1="{plot_top}" x2="{x:.1f}" y2="{plot_bot}" stroke="{t["grid"]}" stroke-width="1"/>')
-        b.append(text(x, plot_bot + 20, '0' if abs(v) < 1e-12 else fmt(round(v, 2), True), 12, t['ink2'], 'middle'))
-    b.append(text((L + W - R) / 2, plot_bot + 44, 'Rebuild minus production (score)', 12, t['ink2'], 'middle'))
+        b.append(text(x, plot_bot + 22, '0' if abs(v) < 1e-12 else fmt(round(v, 2), True), 14, t['ink2'], 'middle'))
+    b.append(text((L + W - R) / 2, plot_bot + 48, 'Rebuild minus production (score)', 14, t['ink2'], 'middle'))
     xz = X(0)
     b.append(f'<line x1="{xz:.1f}" y1="{plot_top - 6}" x2="{xz:.1f}" y2="{plot_bot}" stroke="{t["ink2"]}" stroke-width="1.5" stroke-dasharray="6 4"/>')
-    b.append(text(xz + 6, plot_top - 8, 'no difference', 12, t['ink2']))
+    b.append(text(xz + 6, plot_top - 8, 'no difference', 14, t['ink2']))
     for i, (lab, sub, d, lo, hi) in enumerate(ROWS):
         y = top + rowh * i + rowh / 2 + 4
-        b.append(text(24, y - 2, lab, 13, t['ink'], weight=600))
-        b.append(text(24, y + 14, sub, 12, t['ink2']))
+        b.append(text(24, y - 2, lab, 15, t['ink'], weight=600))
+        b.append(text(24, y + 16, sub, 14, t['ink2']))
         if lo is not None:
             b.append(f'<line x1="{X(lo):.1f}" y1="{y:.1f}" x2="{X(hi):.1f}" y2="{y:.1f}" stroke="{t["accent"]}" stroke-width="2" stroke-linecap="round"/>')
             for e in (lo, hi):
@@ -148,9 +148,9 @@ def chart_rebuild(t, title):
         lab_v = f'{fmt(d, True)}' if lo is None else f'{fmt(d, True, 4)} [{fmt(lo, True, 4)}, {fmt(hi, True, 4)}]'
         if lo is None:
             ax = X(d) + 12 if d > 0 else X(d) - 12
-            b.append(text(ax, y + 4.5, lab_v, 12, t['ink'], 'start' if d > 0 else 'end', 600))
+            b.append(text(ax, y + 4.5, lab_v, 14, t['ink'], 'start' if d > 0 else 'end', 600))
         else:
-            b.append(text(X(hi) + 12, y + 4.5, lab_v, 12, t['ink'], 'start', 600))
+            b.append(text(X(hi) + 12, y + 4.5, lab_v, 14, t['ink'], 'start', 600))
     return svg_wrap(W, H, b, t, title)
 
 for mode, t in THEMES.items():

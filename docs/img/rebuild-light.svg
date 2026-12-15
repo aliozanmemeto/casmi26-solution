@@ -1,48 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="366" viewBox="0 0 820 366" role="img" aria-label="Clean-room rebuild against production" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" aria-label="Clean-room rebuild against production" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Clean-room rebuild against production</title>
-<rect width="820" height="366" rx="8" fill="#ffffff"/>
-<text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Clean-room rebuild against production</text>
-<text x="24.0" y="56.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Same code and data, every model retrained with new seeds. Our CV board could not tell the two</text>
-<text x="24.0" y="74.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">apart; a single leaderboard submission of each moved by −0.014 (public) and +0.030 (private).</text>
-<line x1="270.0" y1="116" x2="270.0" y2="300" stroke="#e7e7e7" stroke-width="1"/>
-<text x="270.0" y="320.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">−0.020</text>
-<line x1="362.7" y1="116" x2="362.7" y2="300" stroke="#e7e7e7" stroke-width="1"/>
-<text x="362.7" y="320.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">−0.010</text>
-<line x1="455.5" y1="116" x2="455.5" y2="300" stroke="#e7e7e7" stroke-width="1"/>
-<text x="455.5" y="320.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0</text>
-<line x1="548.2" y1="116" x2="548.2" y2="300" stroke="#e7e7e7" stroke-width="1"/>
-<text x="548.2" y="320.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">+0.010</text>
-<line x1="640.9" y1="116" x2="640.9" y2="300" stroke="#e7e7e7" stroke-width="1"/>
-<text x="640.9" y="320.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">+0.020</text>
-<line x1="733.6" y1="116" x2="733.6" y2="300" stroke="#e7e7e7" stroke-width="1"/>
-<text x="733.6" y="320.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">+0.030</text>
-<text x="525.0" y="344.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">Rebuild minus production (score)</text>
-<line x1="455.5" y1="110" x2="455.5" y2="300" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="461.5" y="108.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">no difference</text>
-<text x="24.0" y="141.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">CV board, view F</text>
-<text x="24.0" y="157.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">95% CI from a structure bootstrap</text>
-<line x1="419.4" y1="143.0" x2="480.0" y2="143.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
-<line x1="419.4" y1="137.0" x2="419.4" y2="149.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
-<line x1="480.0" y1="137.0" x2="480.0" y2="149.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
-<circle cx="449.1" cy="143.0" r="7.5" fill="#ffffff"/>
-<circle cx="449.1" cy="143.0" r="5.5" fill="#257de0"/>
-<text x="492.0" y="147.5" font-size="12" fill="#191919" text-anchor="start" font-weight="600">−0.0007 [−0.0039, +0.0027]</text>
-<text x="24.0" y="187.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">CV board, view O</text>
-<text x="24.0" y="203.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">95% CI from a structure bootstrap</text>
-<line x1="430.0" y1="189.0" x2="488.9" y2="189.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
-<line x1="430.0" y1="183.0" x2="430.0" y2="195.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
-<line x1="488.9" y1="183.0" x2="488.9" y2="195.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
-<circle cx="458.2" cy="189.0" r="7.5" fill="#ffffff"/>
-<circle cx="458.2" cy="189.0" r="5.5" fill="#257de0"/>
-<text x="500.9" y="193.5" font-size="12" fill="#191919" text-anchor="start" font-weight="600">+0.0003 [−0.0027, +0.0036]</text>
-<text x="24.0" y="233.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Public leaderboard</text>
-<text x="24.0" y="249.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">one submission each, no interval</text>
-<circle cx="325.6" cy="235.0" r="7.5" fill="#ffffff"/>
-<circle cx="325.6" cy="235.0" r="5.5" fill="#257de0"/>
-<text x="313.6" y="239.5" font-size="12" fill="#191919" text-anchor="end" font-weight="600">−0.014</text>
-<text x="24.0" y="279.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Private leaderboard</text>
-<text x="24.0" y="295.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">one submission each, no interval</text>
-<circle cx="733.6" cy="281.0" r="7.5" fill="#ffffff"/>
-<circle cx="733.6" cy="281.0" r="5.5" fill="#257de0"/>
-<text x="745.6" y="285.5" font-size="12" fill="#191919" text-anchor="start" font-weight="600">+0.030</text>
+<rect width="860" height="400" rx="8" fill="#ffffff"/>
+<text x="24.0" y="34.0" font-size="20" fill="#191919" text-anchor="start" font-weight="600">Clean-room rebuild against production</text>
+<text x="24.0" y="60.0" font-size="15" fill="#666666" text-anchor="start" font-weight="400">Same code and data, every model retrained with new seeds. Our CV board could not tell the two</text>
+<text x="24.0" y="81.0" font-size="15" fill="#666666" text-anchor="start" font-weight="400">apart; a single leaderboard submission of each moved by −0.014 (public) and +0.030 (private).</text>
+<line x1="300.0" y1="128" x2="300.0" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="300.0" y="350.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">−0.020</text>
+<line x1="394.5" y1="128" x2="394.5" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="394.5" y="350.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">−0.010</text>
+<line x1="489.1" y1="128" x2="489.1" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="489.1" y="350.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="583.6" y1="128" x2="583.6" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="583.6" y="350.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">+0.010</text>
+<line x1="678.2" y1="128" x2="678.2" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="678.2" y="350.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">+0.020</text>
+<line x1="772.7" y1="128" x2="772.7" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="772.7" y="350.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">+0.030</text>
+<text x="560.0" y="376.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="400">Rebuild minus production (score)</text>
+<line x1="489.1" y1="122" x2="489.1" y2="328" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="495.1" y="120.0" font-size="14" fill="#666666" text-anchor="start" font-weight="400">no difference</text>
+<text x="24.0" y="155.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">CV board, view F</text>
+<text x="24.0" y="173.0" font-size="14" fill="#666666" text-anchor="start" font-weight="400">95% CI from a structure bootstrap</text>
+<line x1="452.3" y1="157.0" x2="514.1" y2="157.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<line x1="452.3" y1="151.0" x2="452.3" y2="163.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<line x1="514.1" y1="151.0" x2="514.1" y2="163.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="482.7" cy="157.0" r="7.5" fill="#ffffff"/>
+<circle cx="482.7" cy="157.0" r="5.5" fill="#257de0"/>
+<text x="526.1" y="161.5" font-size="14" fill="#191919" text-anchor="start" font-weight="600">−0.0007 [−0.0039, +0.0027]</text>
+<text x="24.0" y="205.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">CV board, view O</text>
+<text x="24.0" y="223.0" font-size="14" fill="#666666" text-anchor="start" font-weight="400">95% CI from a structure bootstrap</text>
+<line x1="463.1" y1="207.0" x2="523.2" y2="207.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<line x1="463.1" y1="201.0" x2="463.1" y2="213.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<line x1="523.2" y1="201.0" x2="523.2" y2="213.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="491.9" cy="207.0" r="7.5" fill="#ffffff"/>
+<circle cx="491.9" cy="207.0" r="5.5" fill="#257de0"/>
+<text x="535.2" y="211.5" font-size="14" fill="#191919" text-anchor="start" font-weight="600">+0.0003 [−0.0027, +0.0036]</text>
+<text x="24.0" y="255.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">Public leaderboard</text>
+<text x="24.0" y="273.0" font-size="14" fill="#666666" text-anchor="start" font-weight="400">one submission each, no interval</text>
+<circle cx="356.7" cy="257.0" r="7.5" fill="#ffffff"/>
+<circle cx="356.7" cy="257.0" r="5.5" fill="#257de0"/>
+<text x="344.7" y="261.5" font-size="14" fill="#191919" text-anchor="end" font-weight="600">−0.014</text>
+<text x="24.0" y="305.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">Private leaderboard</text>
+<text x="24.0" y="323.0" font-size="14" fill="#666666" text-anchor="start" font-weight="400">one submission each, no interval</text>
+<circle cx="772.7" cy="307.0" r="7.5" fill="#ffffff"/>
+<circle cx="772.7" cy="307.0" r="5.5" fill="#257de0"/>
+<text x="784.7" y="311.5" font-size="14" fill="#191919" text-anchor="start" font-weight="600">+0.030</text>
 </svg>

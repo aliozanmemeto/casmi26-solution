@@ -1,84 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="512" viewBox="0 0 820 512" role="img" aria-label="Public and private score of each submitted kernel" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="554" viewBox="0 0 860 554" role="img" aria-label="Public and private score of each submitted kernel" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Public and private score of each submitted kernel</title>
-<rect width="820" height="512" rx="8" fill="#0d1117"/>
-<text x="24.0" y="34.0" font-size="17" fill="#efefef" text-anchor="start" font-weight="600">Public and private score of each submitted kernel</text>
-<text x="24.0" y="56.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="400">Ten kernels of our final lineage. The public board kept them within 0.020 of each other;</text>
-<text x="24.0" y="74.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="400">the private board scored the rebuild highest and our two finals near the bottom.</text>
-<circle cx="286" cy="92" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<text x="298.0" y="96.5" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="400">Public leaderboard</text>
-<circle cx="446" cy="92" r="5.5" fill="#338ced"/>
-<text x="458.0" y="96.5" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="400">Private leaderboard (final standings)</text>
-<line x1="280.0" y1="108" x2="280.0" y2="448" stroke="#30363d" stroke-width="1"/>
-<text x="280.0" y="468.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.38</text>
-<line x1="380.0" y1="108" x2="380.0" y2="448" stroke="#30363d" stroke-width="1"/>
-<text x="380.0" y="468.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.40</text>
-<line x1="480.0" y1="108" x2="480.0" y2="448" stroke="#30363d" stroke-width="1"/>
-<text x="480.0" y="468.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.42</text>
-<line x1="580.0" y1="108" x2="580.0" y2="448" stroke="#30363d" stroke-width="1"/>
-<text x="580.0" y="468.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.44</text>
-<line x1="680.0" y1="108" x2="680.0" y2="448" stroke="#30363d" stroke-width="1"/>
-<text x="680.0" y="468.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.46</text>
-<line x1="780.0" y1="108" x2="780.0" y2="448" stroke="#30363d" stroke-width="1"/>
-<text x="780.0" y="468.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.48</text>
-<text x="530.0" y="492.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">Score (mean reciprocal rank at 25)</text>
-<text x="24.0" y="129.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13t</text>
-<line x1="315.0" y1="125.0" x2="685.0" y2="125.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="685.0" cy="125.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="315.0" cy="125.0" r="7.5" fill="#0d1117"/>
-<circle cx="315.0" cy="125.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="163.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13tan</text>
-<line x1="330.0" y1="159.0" x2="730.0" y2="159.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="730.0" cy="159.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="330.0" cy="159.0" r="7.5" fill="#0d1117"/>
-<circle cx="330.0" cy="159.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="197.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">v13tap</text>
-<text x="268.0" y="197.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">final</text>
-<line x1="380.0" y1="193.0" x2="755.0" y2="193.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="755.0" cy="193.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="380.0" cy="193.0" r="7.5" fill="#0d1117"/>
-<circle cx="380.0" cy="193.0" r="5.5" fill="#338ced"/>
-<text x="368.0" y="197.5" font-size="12" fill="#efefef" text-anchor="end" font-weight="600">0.400</text>
-<text x="767.0" y="197.5" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">0.475</text>
-<text x="24.0" y="231.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13tab</text>
-<line x1="405.0" y1="227.0" x2="750.0" y2="227.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="750.0" cy="227.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="405.0" cy="227.0" r="7.5" fill="#0d1117"/>
-<circle cx="405.0" cy="227.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="265.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13tabr</text>
-<line x1="405.0" y1="261.0" x2="750.0" y2="261.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="750.0" cy="261.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="405.0" cy="261.0" r="7.5" fill="#0d1117"/>
-<circle cx="405.0" cy="261.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="299.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13tabra</text>
-<line x1="390.0" y1="295.0" x2="745.0" y2="295.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="745.0" cy="295.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="390.0" cy="295.0" r="7.5" fill="#0d1117"/>
-<circle cx="390.0" cy="295.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="333.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13tabrf</text>
-<line x1="400.0" y1="329.0" x2="745.0" y2="329.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="745.0" cy="329.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="400.0" cy="329.0" r="7.5" fill="#0d1117"/>
-<circle cx="400.0" cy="329.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="367.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">v13tabrfs</text>
-<line x1="400.0" y1="363.0" x2="745.0" y2="363.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="745.0" cy="363.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="400.0" cy="363.0" r="7.5" fill="#0d1117"/>
-<circle cx="400.0" cy="363.0" r="5.5" fill="#338ced"/>
-<text x="24.0" y="401.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">v13tabrfg</text>
-<text x="268.0" y="401.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">final</text>
-<line x1="370.0" y1="397.0" x2="725.0" y2="397.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="725.0" cy="397.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="370.0" cy="397.0" r="7.5" fill="#0d1117"/>
-<circle cx="370.0" cy="397.0" r="5.5" fill="#338ced"/>
-<text x="358.0" y="401.5" font-size="12" fill="#efefef" text-anchor="end" font-weight="600">0.398</text>
-<text x="737.0" y="401.5" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">0.469</text>
-<line x1="24" y1="414.0" x2="780" y2="414.0" stroke="#484f58" stroke-width="1"/>
-<text x="24.0" y="435.5" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">Rebuild of v13tabrfg</text>
-<text x="268.0" y="435.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">new seeds</text>
-<line x1="520.0" y1="431.0" x2="655.0" y2="431.0" stroke="#484f58" stroke-width="1.5"/>
-<circle cx="655.0" cy="431.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
-<circle cx="520.0" cy="431.0" r="7.5" fill="#0d1117"/>
-<circle cx="520.0" cy="431.0" r="5.5" fill="#338ced"/>
-<text x="508.0" y="435.5" font-size="12" fill="#efefef" text-anchor="end" font-weight="600">0.428</text>
-<text x="667.0" y="435.5" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">0.455</text>
+<rect width="860" height="554" rx="8" fill="#0d1117"/>
+<text x="24.0" y="34.0" font-size="20" fill="#efefef" text-anchor="start" font-weight="600">Public and private score of each submitted kernel</text>
+<text x="24.0" y="60.0" font-size="15" fill="#9c9c9c" text-anchor="start" font-weight="400">Ten kernels of our final lineage. The public board kept them within 0.020 of each other;</text>
+<text x="24.0" y="81.0" font-size="15" fill="#9c9c9c" text-anchor="start" font-weight="400">the private board scored the rebuild highest and our two finals near the bottom.</text>
+<circle cx="306" cy="104" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<text x="318.0" y="109.0" font-size="15" fill="#9c9c9c" text-anchor="start" font-weight="400">Public leaderboard</text>
+<circle cx="486" cy="104" r="5.5" fill="#338ced"/>
+<text x="498.0" y="109.0" font-size="15" fill="#9c9c9c" text-anchor="start" font-weight="400">Private leaderboard (final standings)</text>
+<line x1="300.0" y1="124" x2="300.0" y2="484" stroke="#30363d" stroke-width="1"/>
+<text x="300.0" y="506.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.38</text>
+<line x1="404.0" y1="124" x2="404.0" y2="484" stroke="#30363d" stroke-width="1"/>
+<text x="404.0" y="506.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.40</text>
+<line x1="508.0" y1="124" x2="508.0" y2="484" stroke="#30363d" stroke-width="1"/>
+<text x="508.0" y="506.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.42</text>
+<line x1="612.0" y1="124" x2="612.0" y2="484" stroke="#30363d" stroke-width="1"/>
+<text x="612.0" y="506.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.44</text>
+<line x1="716.0" y1="124" x2="716.0" y2="484" stroke="#30363d" stroke-width="1"/>
+<text x="716.0" y="506.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.46</text>
+<line x1="820.0" y1="124" x2="820.0" y2="484" stroke="#30363d" stroke-width="1"/>
+<text x="820.0" y="506.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">0.48</text>
+<text x="560.0" y="532.0" font-size="14" fill="#9c9c9c" text-anchor="middle" font-weight="400">Score (mean reciprocal rank at 25)</text>
+<text x="24.0" y="147.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13t</text>
+<line x1="336.4" y1="142.0" x2="721.2" y2="142.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="721.2" cy="142.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="336.4" cy="142.0" r="7.5" fill="#0d1117"/>
+<circle cx="336.4" cy="142.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="183.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13tan</text>
+<line x1="352.0" y1="178.0" x2="768.0" y2="178.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="768.0" cy="178.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="352.0" cy="178.0" r="7.5" fill="#0d1117"/>
+<circle cx="352.0" cy="178.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="219.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="600">v13tap</text>
+<text x="288.0" y="218.5" font-size="14" fill="#9c9c9c" text-anchor="end" font-weight="400">final</text>
+<line x1="404.0" y1="214.0" x2="794.0" y2="214.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="794.0" cy="214.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="404.0" cy="214.0" r="7.5" fill="#0d1117"/>
+<circle cx="404.0" cy="214.0" r="5.5" fill="#338ced"/>
+<text x="392.0" y="218.5" font-size="14" fill="#efefef" text-anchor="end" font-weight="600">0.400</text>
+<text x="806.0" y="218.5" font-size="14" fill="#9c9c9c" text-anchor="start" font-weight="400">0.475</text>
+<text x="24.0" y="255.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13tab</text>
+<line x1="430.0" y1="250.0" x2="788.8" y2="250.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="788.8" cy="250.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="430.0" cy="250.0" r="7.5" fill="#0d1117"/>
+<circle cx="430.0" cy="250.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="291.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13tabr</text>
+<line x1="430.0" y1="286.0" x2="788.8" y2="286.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="788.8" cy="286.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="430.0" cy="286.0" r="7.5" fill="#0d1117"/>
+<circle cx="430.0" cy="286.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="327.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13tabra</text>
+<line x1="414.4" y1="322.0" x2="783.6" y2="322.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="783.6" cy="322.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="414.4" cy="322.0" r="7.5" fill="#0d1117"/>
+<circle cx="414.4" cy="322.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="363.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13tabrf</text>
+<line x1="424.8" y1="358.0" x2="783.6" y2="358.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="783.6" cy="358.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="424.8" cy="358.0" r="7.5" fill="#0d1117"/>
+<circle cx="424.8" cy="358.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="399.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="400">v13tabrfs</text>
+<line x1="424.8" y1="394.0" x2="783.6" y2="394.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="783.6" cy="394.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="424.8" cy="394.0" r="7.5" fill="#0d1117"/>
+<circle cx="424.8" cy="394.0" r="5.5" fill="#338ced"/>
+<text x="24.0" y="435.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="600">v13tabrfg</text>
+<text x="288.0" y="434.5" font-size="14" fill="#9c9c9c" text-anchor="end" font-weight="400">final</text>
+<line x1="393.6" y1="430.0" x2="762.8" y2="430.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="762.8" cy="430.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="393.6" cy="430.0" r="7.5" fill="#0d1117"/>
+<circle cx="393.6" cy="430.0" r="5.5" fill="#338ced"/>
+<text x="381.6" y="434.5" font-size="14" fill="#efefef" text-anchor="end" font-weight="600">0.398</text>
+<text x="774.8" y="434.5" font-size="14" fill="#9c9c9c" text-anchor="start" font-weight="400">0.469</text>
+<line x1="24" y1="448.0" x2="820" y2="448.0" stroke="#484f58" stroke-width="1"/>
+<text x="24.0" y="471.0" font-size="15" fill="#efefef" text-anchor="start" font-weight="600">Rebuild of v13tabrfg</text>
+<text x="288.0" y="470.5" font-size="14" fill="#9c9c9c" text-anchor="end" font-weight="400">new seeds</text>
+<line x1="549.6" y1="466.0" x2="690.0" y2="466.0" stroke="#484f58" stroke-width="1.5"/>
+<circle cx="690.0" cy="466.0" r="5" fill="#0d1117" stroke="#9c9c9c" stroke-width="2"/>
+<circle cx="549.6" cy="466.0" r="7.5" fill="#0d1117"/>
+<circle cx="549.6" cy="466.0" r="5.5" fill="#338ced"/>
+<text x="537.6" y="470.5" font-size="14" fill="#efefef" text-anchor="end" font-weight="600">0.428</text>
+<text x="702.0" y="470.5" font-size="14" fill="#9c9c9c" text-anchor="start" font-weight="400">0.455</text>
 </svg>

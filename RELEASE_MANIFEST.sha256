@@ -2,11 +2,11 @@
 69403a4b1a0304e81de2f60a316c2fc9f884dd979a941bea6382ced8e33bddef  ./NOTICE
 e1d53b1902b847c3e78a453858a21268e333140d53b798c1907875e459204365  ./README.md
 a03af2306b81c656574fa797b6ddda96a8c478b728d0ef892ff6c050ea52dae2  ./docs/WRITEUP.md
-46cfc5302f4387c83186a229a613c7f29ce57183a9b1387c71e7b102fd2c0ea3  ./docs/img/rebuild-dark.svg
-72d49d24bfd8561992047a98c5577b5ef935da09bd793b21dbefbe0b06bcef00  ./docs/img/rebuild-light.svg
-864673773ecf5196c8c33d514e6dada4764ae103ddbd70f0a168cbdfb3a678da  ./docs/img/scores-dark.svg
-e0516d0bca8312572ac5ff8cdf52ec6d5de3043134e1e3705ec3775e403def55  ./docs/img/scores-light.svg
-230d0b9d0b9aeb32fc662cfd0366b63783baa82769bb88a70868522fb9dda606  ./docs/tools/charts.py
+96618f39d9ce9db1cadfc162b77dfd11e18297b750706784eb48d142890ded8a  ./docs/img/rebuild-dark.svg
+dd17d29742bce5fd88262cf8036ba218c3e3db77f96ac39cce349e3a92964cdf  ./docs/img/rebuild-light.svg
+eb8720ef6381920b8ea70bd4862257164274ad911da4d82090f773fef4e2dc2f  ./docs/img/scores-dark.svg
+35b977f37479ad0c0fb3565a8ef30d8111ad6065023cdab5f83c95c380149a12  ./docs/img/scores-light.svg
+81f5ec1d2c2af96629045ddbb17d9a6eadc41a0ff3e73ce704efaea6dc5d9a4b  ./docs/tools/charts.py
 67f1ec7ca474e528e3658361716af526b58aa86427855ab0e3f609e4b0adefe2  ./ext/README.md
 3fb08afc336e0cc54dfb86478ec764bde928f461842ec3246e84c7181368f0dd  ./ext/dgl_stub/dgl/__init__.py
 63655d23dd25fc55a9d5dc533bdcd1eca8981cc929d3846b41c46978e93f024d  ./ext/dgl_stub/dgl/backend/__init__.py

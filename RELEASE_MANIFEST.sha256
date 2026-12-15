@@ -2,10 +2,13 @@
 69403a4b1a0304e81de2f60a316c2fc9f884dd979a941bea6382ced8e33bddef  ./NOTICE
 e1d53b1902b847c3e78a453858a21268e333140d53b798c1907875e459204365  ./README.md
 a03af2306b81c656574fa797b6ddda96a8c478b728d0ef892ff6c050ea52dae2  ./docs/WRITEUP.md
+bbf659e73b2a36ec1750f5cd5b711a8da1a98c46c884d2cde86f32f5cfa4d19d  ./docs/img/pipeline.png
 96618f39d9ce9db1cadfc162b77dfd11e18297b750706784eb48d142890ded8a  ./docs/img/rebuild-dark.svg
 dd17d29742bce5fd88262cf8036ba218c3e3db77f96ac39cce349e3a92964cdf  ./docs/img/rebuild-light.svg
+c2a202500e79aeaf602f2560d27df8743d67b7ea6a61afd0f6c2376e6cbe3a3a  ./docs/img/rebuild.png
 eb8720ef6381920b8ea70bd4862257164274ad911da4d82090f773fef4e2dc2f  ./docs/img/scores-dark.svg
 35b977f37479ad0c0fb3565a8ef30d8111ad6065023cdab5f83c95c380149a12  ./docs/img/scores-light.svg
+da40a127b9958ea0eb5c68b498c80d5af368a84e7d6f917e24257051c5df7417  ./docs/img/scores.png
 81f5ec1d2c2af96629045ddbb17d9a6eadc41a0ff3e73ce704efaea6dc5d9a4b  ./docs/tools/charts.py
 67f1ec7ca474e528e3658361716af526b58aa86427855ab0e3f609e4b0adefe2  ./ext/README.md
 3fb08afc336e0cc54dfb86478ec764bde928f461842ec3246e84c7181368f0dd  ./ext/dgl_stub/dgl/__init__.py

@@ -1,0 +1,2 @@
+{"title": "casmi26-dreams", "id": "aliozanmemetoglu/casmi26-dreams", "licenses": [{"name": "CC-BY-4.0"}],
+ "description": "DreaMS embeddings (Bushuiev et al. 2025, CC BY 4.0 weights, Zenodo 10997887) of the CASMI 2026 training-library spectra (float16, L2-normalised), computed with our inference port."}

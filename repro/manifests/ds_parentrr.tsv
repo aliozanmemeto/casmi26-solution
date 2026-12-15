@@ -1,0 +1,7 @@
+# kaggle/ds_parentrr (dataset aliozanmemetoglu/casmi26-parentrr): md5 manifest written 2026-11-06 23:04:16 CET by repro/recipe_manifest.sh
+# digest c42784d91a1a2fd6b3cb82b3333ce603 files 5 bytes 429231
+b34c50cb28819ed62f3c3774fcc67869	106	kaggle/ds_parentrr/dataset-metadata.json
+7ffe166a88e36172b20b1f6e766312bb	700	kaggle/ds_parentrr/features.json
+6f3c778f2816871d7d171a07d25ed2fb	64251	kaggle/ds_parentrr/kaggle_infer.py
+cc3ffd61b35ef37caf6995cd337bba7f	360374	kaggle/ds_parentrr/lgb.txt
+d108eeed294e26bf23ff64947b526783	3800	kaggle/ds_parentrr/parent_rerank.py

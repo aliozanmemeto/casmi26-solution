@@ -1,0 +1,4 @@
+# kaggle/sub_v13tabrfg (kernel): md5 manifest written 2026-11-08 12:45:00 CET by repro/recipe_manifest.sh
+# digest 5528a18a27afd22ba89f2ccc49267b8f files 2 bytes 5286
+5d1da020008849605f68a81b60ba0381	823	kaggle/sub_v13tabrfg/kernel-metadata.json
+05e1e06ba41afa98391fe72389c9a51d	4463	kaggle/sub_v13tabrfg/sub.py

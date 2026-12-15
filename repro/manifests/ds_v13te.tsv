@@ -1,0 +1,20 @@
+# kaggle/ds_v13te (dataset aliozanmemetoglu/casmi26-v13te): md5 manifest written 2026-11-07 13:49:34 CET by repro/recipe_manifest.sh
+# digest 09550fff3642b4c52b9b8a319226061a files 18 bytes 22168112
+7bfd82d3f168ada3b8c0331ba0ebd583	2874	kaggle/ds_v13te/blend/c63m/features.json
+6c879f7ac2d7464b3057848a2f0c181b	2865404	kaggle/ds_v13te/blend/c63m/lgb_seed0.txt
+c62a151b1813d45685a8f07e13baef44	2864905	kaggle/ds_v13te/blend/c63m/lgb_seed1.txt
+c857c976caf35c0d0bec38822ba24c33	2864619	kaggle/ds_v13te/blend/c63m/lgb_seed2.txt
+a8ee41fe065a233a604ad60caf3989d6	2874	kaggle/ds_v13te/blend/r800l/features.json
+a2d3a835e100093100393c358978634f	2904329	kaggle/ds_v13te/blend/r800l/lgb_seed0.txt
+e942e3722e81d0dfaa60f7075307e6ca	2904395	kaggle/ds_v13te/blend/r800l/lgb_seed1.txt
+4ea2072a404c109ddd08b40be0f0ac74	2904804	kaggle/ds_v13te/blend/r800l/lgb_seed2.txt
+220a65be6b249dec64a6f84c7cb19b6e	2889	kaggle/ds_v13te/blend/sig2/features.json
+0b0a18069ffc0c573167f0c3af45bc4b	1455508	kaggle/ds_v13te/blend/sig2/lgb_seed0.txt
+55af277adfd09afa603fb975126ad68d	1454732	kaggle/ds_v13te/blend/sig2/lgb_seed1.txt
+052f2c6a991025f78a92c795e64836d3	1455033	kaggle/ds_v13te/blend/sig2/lgb_seed2.txt
+e1659d31c2dc5af101ba8c3bbbadb4dc	100	kaggle/ds_v13te/dataset-metadata.json
+7ffe166a88e36172b20b1f6e766312bb	700	kaggle/ds_v13te/features.json
+25574f0c9f06852618d81bc98f8f15c3	88008	kaggle/ds_v13te/kaggle_infer.py
+cc3ffd61b35ef37caf6995cd337bba7f	360374	kaggle/ds_v13te/lgb.txt
+d108eeed294e26bf23ff64947b526783	3800	kaggle/ds_v13te/parent_rerank.py
+d2ce41312f8a43382a7124c45834095e	32764	kaggle/ds_v13te/prefetchd.py

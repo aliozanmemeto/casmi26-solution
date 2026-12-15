@@ -1,0 +1,16 @@
+# kaggle/ds_wheels (dataset aliozanmemetoglu/casmi26-wheels): md5 manifest written 2026-11-06 22:57:57 CET by repro/recipe_manifest.sh
+# digest 9ef50b0b7a9e3c3517967c8bbea2e8e6 files 14 bytes 11331404
+264c7b02178c2738a1937471230ca575	11870	kaggle/ds_wheels/LinSATNet-0.1.3-py3-none-any.whl
+1d638a5913a8d8ed8e7c7d789ece149c	9566	kaggle/ds_wheels/appdirs-1.4.4-py2.py3-none-any.whl
+efe854d55a96998187975472b17f7774	6233	kaggle/ds_wheels/async_timeout-5.0.1-py3-none-any.whl
+4ba2625b8b2af2c7ea9be819b973045e	75611	kaggle/ds_wheels/cairocffi-1.7.1-py3-none-any.whl
+019418d1f13ff2f422c9463f2eb65da1	46165	kaggle/ds_wheels/cairosvg-2.9.1-py3-none-any.whl
+b6cfc06f477d9229213c2d5a9ef236d3	15489	kaggle/ds_wheels/cssselect2-0.10.1-py3-none-any.whl
+30e747777b47e8b7bf432451c5f0ed7b	270	kaggle/ds_wheels/dataset-metadata.json
+f0f8408ec7056772fe2872cc31b55640	25604	kaggle/ds_wheels/defusedxml-0.7.1-py2.py3-none-any.whl
+e792df14974777418c1edafea5986087	6804	kaggle/ds_wheels/easydict-1.13-py3-none-any.whl
+2ed5571a15adfb0098f85a003d438480	21355	kaggle/ds_wheels/pubchempy-1.0.5-py3-none-any.whl
+8dce1a73ee9f4b9aec861154c4a6ebf5	170178	kaggle/ds_wheels/pygmtools-0.6.0-cp313-cp313-manylinux2014_x86_64.whl
+47916c4f1afe1448c4a0f52d4fe27ba7	28404	kaggle/ds_wheels/tinycss2-1.5.1-py3-none-any.whl
+44e3e17624784c1fcf7edd6943533d52	10905110	kaggle/ds_wheels/torch_scatter-2.1.2+pt211cu128-cp313-cp313-linux_x86_64.whl
+43a07e45ea8b7d7c9494e95bb7c6f222	8745	kaggle/ds_wheels/webencodings-0.6.1-py3-none-any.whl

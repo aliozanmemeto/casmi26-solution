@@ -1,0 +1,309 @@
+--- src_v13tb/kaggle_infer.py
++++ kaggle/ds_v13td/kaggle_infer.py
+@@ -326,6 +326,24 @@
+ # generated) gain LIB_OFFSET within-list SDs of the final score (negative: lose). The real cross-class loss is 2.3x the CV loss; the
+ # sign of the leaderboard response to +/-0.5 tells whether class-1 truths (trust the library more) or class-2 truths (less) lose.
+ # CV, v9 database-only lists: +0.5 J_obs -0.0045 (class 1 +0.019, class 2 -0.023); -0.5 J_obs -0.0023 (class 1 -0.043, class 2 +0.012)
++# v13td (2026-11-06; docs/RESULTS.md PR-2 stamp 2026-11-05 03:46:32 CET, 'Object, if adopted: lam .75 only' and 'Shipping gate' (i),
++# opened by the board read of 2026-11-06 19:33:29 CET, R = .2522 >= .193): CASMI_FPS=1 runs FPS, the library-familiarity prior, inside
++# write_submission() after the LIB_OFFSET block and before HEDGE / finalize(). Per final list (stage-B scores): the top-20 database rows
++# (in_tr <= 0, is_gen != 1) by final score take s' = s + .75 x lw[bin f] / 1.7223, then re-take, in the new order, the sorted score
++# values they held (slot-preserving: the score multiset is unchanged, so the hedge and every non-database position are unchanged).
++# f = max Tanimoto of the row's Morgan r2 4096 stereo-free bits (fingerprints.mol_from_smiles) to casmi26-lib10
++# train_struct_fp_packed.npy[:, :512] (md5 a4b634a3), float64 then float32 before binning; bins f < .4, .4-.5, .5-.6, .6-.7, .7-.8,
++# >= .8 with float64 edges (work/nl_1105/fps/fpslib.py bix). The simulation it reproduces: work/nl_1105/fps/f03b_fps.py (slot_ranks).
++# Default off: no FPS code runs and the lists are byte-identical to ds_v13tb.
++FPS = os.environ.get('CASMI_FPS', '0') == '1'
++FPS_LAM = 0.75
++FPS_BETA = 1.7223
++FPS_LW = (1.652, 0.504, 0.285, 0.048, -0.345, -0.774)   # log(far30 / p_cv_in) per bin, as stamped
++FPS_EDGES = (0.0, 0.4, 0.5, 0.6, 0.7, 0.8, 1.01)       # fpslib.BINS (float64)
++FPS_DEPTH = 20
++FPS_LIB_FILE = 'train_struct_fp_packed.npy'   # casmi26-lib10: Morgan r2 4096 bits of the 274,195 library structures in bytes [:512]
++FPS_LIB_MD5 = 'a4b634a3'   # md5 prefix of that file (the stamp's); any other file disables FPS for the run
++FPS_LIB_ROWS = 274195
+ 
+ 
+ def _gen_cpu1(item):
+@@ -1036,6 +1054,264 @@
+     log('wrote the last-resort submission', path, '| molecules', len(out))
+ 
+ 
++_FPS_CACHE = {}   # v13td: library bits, the f engine and f per SMILES, shared by every write_submission call of one run
++
++
++def fps_library(path=None):
++    """FPS library (verbatim from ds_v13tc, gate-verified for PR-2): the packaged library bits (casmi26-lib10
++    train_struct_fp_packed.npy[:, :512] = Morgan r2 4096 of the 274,195 library structures) as uint64 words, their popcounts and the
++    file's md5 (the layout of work/nl_1105/fps/f02_nn.py)."""
++    import hashlib
++    path = path or os.path.join(LIB, FPS_LIB_FILE)
++    h = hashlib.md5()
++    with open(path, 'rb') as fh:
++        for b in iter(lambda: fh.read(1 << 24), b''):
++            h.update(b)
++    fp = np.load(path, mmap_mode='r')
++    lib = np.ascontiguousarray(fp[:, :512]).view(np.uint64)
++    return lib, np.bitwise_count(lib).sum(1).astype(np.int32), h.hexdigest()
++
++
++def fps_f(smiles, lib, lpop):
++    """FPS f, reference arithmetic (verbatim from ds_v13tc, gate-verified for PR-2): max Tanimoto of each SMILES' Morgan r2 4096
++    stereo-free bits (fingerprints.mol_from_smiles) to the library bits, computed in float64 and cast to float32 (the arithmetic of
++    work/nl_1105/fps/f02_nn.py, which filled the CV caches); NaN when RDKit cannot parse the SMILES."""
++    import fingerprints as FP
++    from rdkit.Chem import rdFingerprintGenerator
++    gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=4096)
++    out = np.full(len(smiles), np.nan, np.float32)
++    for i, smi in enumerate(smiles):
++        try:
++            m = FP.mol_from_smiles(smi) if isinstance(smi, str) else None
++            if m is None:
++                continue
++            q = np.ascontiguousarray(np.packbits(gen.GetFingerprintAsNumPy(m).astype(np.uint8))).view(np.uint64)
++            inter = np.bitwise_count(lib & q).sum(1); qp = int(np.bitwise_count(q).sum())
++            s = inter / np.maximum(qp + lpop - inter, 1)
++            out[i] = np.float32(s.max())
++        except Exception as e:   # this entry stays NaN and is counted
++            print(f'fps f failed for {smi!r}: {type(e).__name__} {str(e)[:120]}', flush=True)
++    return out
++
++
++def fps_qbits(smiles):
++    """The query side of fps_f for many SMILES at once: Morgan r2 4096 stereo-free bits packed as fps_f packs them ([n, 64] uint64 rows,
++    zero where RDKit cannot parse) and the parse mask."""
++    import fingerprints as FP
++    from rdkit.Chem import rdFingerprintGenerator
++    gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=4096)
++    Q = np.zeros((len(smiles), 64), np.uint64); ok = np.zeros(len(smiles), bool)
++    for i, smi in enumerate(smiles):
++        try:
++            m = FP.mol_from_smiles(smi) if isinstance(smi, str) else None
++            if m is None:
++                continue
++            Q[i] = np.ascontiguousarray(np.packbits(gen.GetFingerprintAsNumPy(m).astype(np.uint8))).view(np.uint64)
++            ok[i] = True
++        except Exception as e:   # this entry stays unparsed (NaN f) and is counted
++            print(f'fps bits failed for {smi!r}: {type(e).__name__} {str(e)[:120]}', flush=True)
++    return Q, ok
++
++
++def _fps_numba_kernel():
++    """f engine: the max Tanimoto of every packed query row to every library row in one numba loop with the hardware popcount
++    (llvm.ctpop): the same integer counts and the same float64 division as fps_f, about 18x faster on one core
++    (work/fpsship_1106/build/t01_numba_proto.log). Built on first use only (FPS on)."""
++    from numba import njit, types
++    from numba.extending import intrinsic
++
++    @intrinsic
++    def _popc64(typingctx, x):
++        if isinstance(x, types.Integer) and x.bitwidth == 64 and not x.signed:
++            def codegen(context, builder, signature, args):
++                return builder.ctpop(args[0])
++            return types.int64(x), codegen
++
++    @njit(nogil=True)
++    def _maxtan(Q, qpop, L, lpop, B):
++        nq, w = Q.shape
++        nl = L.shape[0]
++        best = np.zeros(nq)
++        for j0 in range(0, nq, B):   # query blocks: the library streams once per block
++            j1 = min(nq, j0 + B)
++            for i in range(nl):
++                lp = np.int64(lpop[i])
++                for j in range(j0, j1):
++                    inter = np.int64(0)
++                    for k in range(w):
++                        inter += _popc64(L[i, k] & Q[j, k])
++                    den = qpop[j] + lp - inter
++                    if den < 1:
++                        den = np.int64(1)
++                    s = inter / den
++                    if s > best[j]:
++                        best[j] = s
++        return best
++    return _maxtan
++
++
++def fps_f_fast(smiles, lib, lpop):
++    """f of each SMILES (float32; NaN = RDKit cannot parse it) with the numba engine, checked bit for bit against fps_f itself on the
++    first 8 parsed SMILES of every call; a compile, run or check failure computes every f with fps_f instead (correct, about 18x
++    slower). Returns (f, engine)."""
++    Q, ok = fps_qbits(smiles)
++    out = np.full(len(smiles), np.nan, np.float32)
++    idx = np.flatnonzero(ok)
++    if not len(idx):
++        return out, 'none'
++    try:
++        if 'kernel' not in _FPS_CACHE:
++            _FPS_CACHE['kernel'] = _fps_numba_kernel()
++        Qo = np.ascontiguousarray(Q[idx]); qpop = np.bitwise_count(Qo).sum(1).astype(np.int64)
++        fv = _FPS_CACHE['kernel'](Qo, qpop, lib, lpop, 128).astype(np.float32)
++        nc = min(8, len(idx))
++        ref = fps_f([smiles[j] for j in idx[:nc]], lib, lpop)
++        assert np.array_equal(fv[:nc], ref), f'numba f {fv[:nc].tolist()} != fps_f {ref.tolist()}'
++        out[idx] = fv
++        return out, f'numba (self-check {nc}/{nc} equal to fps_f)'
++    except Exception as e:
++        log('FPS f: the numba engine failed, fps_f computes every f:', type(e).__name__, str(e)[:300])
++        out[idx] = fps_f([smiles[j] for j in idx], lib, lpop)
++        return out, 'fps_f (numba failed)'
++
++
++def fps_bins(f):
++    """fpslib.bix: the bin of each float32 f against float64 edges: f < .4, .4-.5, .5-.6, .6-.7, .7-.8, >= .8 (0-5)."""
++    return np.clip(np.searchsorted(np.asarray(FPS_EDGES, np.float64), np.asarray(f, np.float32).astype(np.float64), side='right') - 1,
++                   0, len(FPS_LW) - 1)
++
++
++def fps_top(sl, col):
++    """The FPS rows of one list: positions (sl's row order) of its top-FPS_DEPTH database rows (in_tr <= 0, is_gen != 1) by the score
++    column, best first (ties keep sl's row order), and the list's float64 score vector."""
++    v = sl[col].astype(float).values
++    gen = sl.get('is_gen', pd.Series(0.0, index=sl.index)).fillna(0.0).values == 1
++    lib = sl['in_tr'].fillna(0).values > 0
++    dbi = np.flatnonzero(~gen & ~lib)
++    return dbi[np.argsort(-v[dbi], kind='stable')][:FPS_DEPTH], v
++
++
++def fps_reorder(sl, col, fmap):
++    """FPS on one list (the kernel's per-list function, called by fps_apply and by the parity tests). fmap: SMILES -> f (float32).
++    Each FPS row gets s + FPS_LAM x FPS_LW[bin f] / FPS_BETA; the rows are ordered by that (ties keep the old order) and re-take, in
++    this order, the sorted score values they held (work/nl_1105/fps/fpslib.py slot_ranks). Returns (scores, top, f): scores = the new
++    float64 score vector in sl's row order (None when an FPS row has no f: the list then stays unchanged), top = positions of the FPS
++    rows in their old order, f = their f."""
++    top, v = fps_top(sl, col)
++    smi = sl['smiles'].values[top]
++    f = np.array([fmap.get(s, np.nan) if isinstance(s, str) else np.nan for s in smi], np.float32)
++    if not len(top):
++        return v.copy(), top, f
++    if np.isnan(f).any():
++        return None, top, f
++    adj = FPS_LAM * np.asarray(FPS_LW, np.float64)[fps_bins(f)] / FPS_BETA
++    old = v[top]
++    o = np.argsort(-(old + adj), kind='stable')   # the new order of the FPS rows
++    s = v.copy()
++    s[top[o]] = old   # the k-th row of the new order takes the k-th highest old score
++    return s, top, f
++
++
++def fps_apply(shortlists, final_col):
++    """CASMI_FPS=1 step of write_submission (after LIB_OFFSET, before HEDGE / finalize()). Returns (lists, state): lists = the input
++    dict with each reordered molecule's DataFrame replaced by a copy carrying its new final scores; state = counts and timings for
++    fps_report. Never raises. A global error (final scores not stage B, library md5 / rows, anything outside one molecule) logs a loud
++    line and returns the input lists unchanged: FPS is off for the run and the deployed lists ship. A molecule-level error, or a missing
++    f on one of its FPS rows, leaves that molecule's list unchanged and is counted. A list that fell back to stage A (no stageB_raw
++    column) keeps its deployed order: the FPS term was fitted on stage-B final scores."""
++    t0 = time.time()
++    try:
++        assert final_col == 'stageB', f'the final lists carry {final_col} scores, not stage B'
++        if 'lib' not in _FPS_CACHE:
++            lib_, lpop_, md5_ = fps_library()
++            assert md5_.startswith(FPS_LIB_MD5) and len(lib_) == FPS_LIB_ROWS, \
++                f'library bits {md5_} with {len(lib_)} rows; FPS needs md5 {FPS_LIB_MD5}... and {FPS_LIB_ROWS} rows'
++            _FPS_CACHE['lib'] = (lib_, lpop_, md5_)
++        lib, lpop, md5 = _FPS_CACHE['lib']
++        fmap = _FPS_CACHE.setdefault('f', {})
++        t1 = time.time()
++        errs, skip, need = {}, 0, set()
++        for mid, (sl, specs) in shortlists.items():
++            try:
++                if 'stageB_raw' not in sl:
++                    skip += 1
++                    continue
++                top, _ = fps_top(sl, final_col)
++                need.update(s for s in sl['smiles'].values[top] if isinstance(s, str))
++            except Exception as e:
++                errs[mid] = f'{type(e).__name__} {str(e)[:160]}'
++        new = sorted(need - set(fmap))
++        engine = 'cached'
++        if new:
++            fv, engine = fps_f_fast(new, lib, lpop)
++            fmap.update(zip(new, fv))
++        t2 = time.time()
++        out, pre, recs = dict(shortlists), {}, []
++        n_scored = n_rows = n_miss = n_miss_lists = n_nodb = 0
++        for mid, (sl, specs) in shortlists.items():
++            if mid in errs or 'stageB_raw' not in sl:
++                continue
++            try:
++                s, top, f = fps_reorder(sl, final_col, fmap)
++                if not len(top):
++                    n_nodb += 1
++                    continue
++                if s is None:
++                    n_miss += int(np.isnan(f).sum()); n_miss_lists += 1
++                    continue
++                old = sl[final_col].astype(float).values
++                if not np.array_equal(s, old):
++                    sl2 = sl.copy()
++                    sl2[final_col] = s
++                    out[mid] = (sl2, specs); pre[mid] = sl
++                n_scored += 1; n_rows += len(top)
++                if os.environ.get('CASMI_DUMP'):
++                    recs += [(mid, k + 1, int(i), sl['smiles'].values[i], float(f[k]), int(b), float(old[i]), float(s[i]))
++                             for k, (i, b) in enumerate(zip(top, fps_bins(f)))]
++            except Exception as e:
++                errs[mid] = f'{type(e).__name__} {str(e)[:160]}'
++        for mid, e in list(errs.items())[:5]:
++            log('FPS: the list of', mid, 'stays unchanged after an error:', e)
++        if os.environ.get('CASMI_DUMP'):   # local checks only: every FPS row with its f, bin and scores before / after
++            try:
++                pd.DataFrame(recs, columns=['molecule_id', 'pos', 'row', 'smiles', 'f', 'bin', 's_old', 's_new']).to_parquet(
++                    os.environ['CASMI_DUMP'].replace('.parquet', '_fps.parquet'))
++            except Exception as e:
++                log('FPS: row dump failed:', type(e).__name__, str(e)[:200])
++        return out, dict(n=len(shortlists), scored=n_scored, rows=n_rows, miss=n_miss, miss_lists=n_miss_lists, nodb=n_nodb, skip=skip,
++                         errs=len(errs), pre=pre, engine=engine, distinct=len(need), new=len(new), md5=md5, t_lib=t1 - t0, t_f=t2 - t1,
++                         t_re=time.time() - t2, wall=time.time() - t0)
++    except Exception as e:
++        log('FPS DISABLED for this run (global error; the deployed lists ship):', type(e).__name__, str(e)[:300])
++        return shortlists, None
++
++
++def fps_report(st, rows, final_col, col, twins):
++    """Logs the FPS line once per write_submission call. lists changed = final lists (after finalize) that differ from the lists without
++    FPS: finalize() of each reordered molecule's pre-FPS list (hedged first when the hedge is on), compared with its submitted list.
++    Logging only: never raises and never touches a list."""
++    t0 = time.time()
++    try:
++        nchg = err2 = 0
++        for mid, sl0 in st['pre'].items():
++            try:
++                s0 = apply_type_hedge(sl0, final_col) if HEDGE else sl0
++                nchg += finalize(s0, col, twins.get(mid)) != rows.get(mid)
++            except Exception as e:
++                err2 += 1
++                log('FPS: lists-changed check failed for', mid, type(e).__name__, str(e)[:160])
++        t_chk = time.time() - t0
++        log(f"FPS: molecules {st['n']}, lists changed {nchg}, database rows scored {st['rows']}, f missing {st['miss']}, "
++            f"wall {st['wall'] + t_chk:.1f} s | errors {st['errs'] + err2}")
++        log(f"FPS detail: lam {FPS_LAM}, beta {FPS_BETA}, lw {list(FPS_LW)}, depth {FPS_DEPTH} | lists scored {st['scored']} "
++            f"(reordered {len(st['pre'])}), unchanged for a missing f {st['miss_lists']}, without database rows {st['nodb']}, "
++            f"stage-A fallback lists skipped {st['skip']} | f engine {st['engine']}, distinct database SMILES {st['distinct']} "
++            f"(computed now {st['new']}) | library {st['md5']} rows {FPS_LIB_ROWS} | {st['t_lib']:.1f} s library, {st['t_f']:.1f} s f, "
++            f"{st['t_re']:.1f} s reorder, {t_chk:.1f} s lists-changed check")
++    except Exception as e:
++        log('FPS report failed (the lists are final):', type(e).__name__, str(e)[:300])
++
++
+ def write_submission(shortlists, final_col, twins, mode, path):
+     global COC_BOOST, PC_DEMOTE
+     if os.environ.get('CASMI_TEST_FAIL_WRITE') == mode:   # tests only: exercise the last-resort writer
+@@ -1087,11 +1363,16 @@
+             return sl
+         shortlists = {mid: (_liboff(sl), specs) for mid, (sl, specs) in shortlists.items()}
+         log('library offset', LIB_OFFSET, 'within-list SD')
++    fps_state = None
++    if FPS:   # v13td: FPS after the LIB_OFFSET block, before HEDGE / finalize() (PR-2 shipping gate (i)); off: nothing runs
++        shortlists, fps_state = fps_apply(shortlists, final_col)
+     if HEDGE:
+         shortlists = {mid: (apply_type_hedge(sl, final_col), specs) for mid, (sl, specs) in shortlists.items()}
+         log('type-diversity hedge', HEDGE)
+     col = 'hedged' if HEDGE else final_col
+     rows = {mid: finalize(sl, col, twins.get(mid)) for mid, (sl, specs) in shortlists.items()}
++    if fps_state is not None:
++        fps_report(fps_state, rows, final_col, col, twins)
+     if UNIQ:
+         rows = unique_top1(rows, shortlists, final_col)
+     sub = pd.read_csv(SAMPLE)[['molecule_id']]

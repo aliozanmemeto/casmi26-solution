@@ -1,0 +1,2 @@
+DreaMS embedding model weights: Bushuiev et al., Nat. Biotechnol. 2025, Zenodo record 10997887, CC BY 4.0
+(embedding_model.ckpt with training-only heads removed). Inference port: code/dreams_lite.py (original code MIT).

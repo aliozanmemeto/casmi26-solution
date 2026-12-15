@@ -1,0 +1,6 @@
+{
+  "title": "casmi26-wheels",
+  "id": "aliozanmemetoglu/casmi26-wheels",
+  "licenses": [{"name": "other"}],
+  "description": "Offline wheels for GLACIER inference on Kaggle (torch_scatter pt211cu128 cp313, pygmtools, LinSATNet and helpers). Upstream licenses apply."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "aliozanmemetoglu/casmi26-sub-v13tab",
+  "title": "casmi26 sub v13tab",
+  "code_file": "sub.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "metric/rdkit-2026-3-3-wheel",
+    "aliozanmemetoglu/casmi26-structdb",
+    "aliozanmemetoglu/casmi26-lib10",
+    "aliozanmemetoglu/casmi26-models13t",
+    "aliozanmemetoglu/casmi26-wheels",
+    "aliozanmemetoglu/casmi26-dreams",
+    "aliozanmemetoglu/casmi26-v13tb"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

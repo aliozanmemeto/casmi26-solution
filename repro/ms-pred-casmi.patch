@@ -1,0 +1,196 @@
+diff --git a/src/ms_pred/glacier/dataset.py b/src/ms_pred/glacier/dataset.py
+index 6c07948..200587b 100644
+--- a/src/ms_pred/glacier/dataset.py
++++ b/src/ms_pred/glacier/dataset.py
+@@ -791,6 +791,34 @@ class IntenContrDataset(IntenDataset):
+         return {"targ":targ_output, "decoy":decoy_output, "num_decoys_per_entry":num_decoys_per_entry}
+     
+     def generate_decoys(self, smi):
++        # CASMI26 local addition: per-structure hard decoys (most similar same-formula database isomers) when CASMI_HARD_DECOYS
++        # names an HDF5 keyed by md5(labels SMILES); CASMI_HARD_FRAC of all_decoy_nums come from it, the rest as below.
++        import os, hashlib
++        hard_path = os.environ.get('CASMI_HARD_DECOYS')
++        hard = []
++        if hard_path:
++            key = hashlib.md5(smi.encode()).hexdigest()
++            h5h = common.HDF5Dataset(hard_path)
++            if key in h5h:
++                hard = [_[0] for _ in json.loads(h5h.read_str(key))]
++            n_hard = int(round(self.all_decoy_nums * float(os.environ.get('CASMI_HARD_FRAC', '0.5'))))
++            hard = random.sample(hard, min(n_hard, len(hard)))
++        rest = self._generate_decoys_orig(smi)
++        if not hard:
++            return rest
++        tgt = Chem.MolToInchiKey(common.smi_inchi_round_mol(common.rm_stereo(smi)))
++        out, seen = [], set()
++        for d in hard:
++            m = Chem.MolFromSmiles(d)
++            if m is None:
++                continue
++            ik = Chem.MolToInchiKey(m)
++            if ik == tgt or ik in seen or '.' in d:
++                continue
++            seen.add(ik); out.append(Chem.MolToSmiles(m))
++        return out + rest[:max(0, self.all_decoy_nums - len(out))]
++
++    def _generate_decoys_orig(self, smi):
+         # generate 50% mutation decoys + 50% pubchem isomer decoys
+         smi = common.rm_stereo(smi)
+         mol = common.smi_inchi_round_mol(smi)
+diff --git a/src/ms_pred/glacier/train_contr_joint.py b/src/ms_pred/glacier/train_contr_joint.py
+index ec09df5..75c5eaf 100644
+--- a/src/ms_pred/glacier/train_contr_joint.py
++++ b/src/ms_pred/glacier/train_contr_joint.py
+@@ -128,6 +128,10 @@ def add_joint_train_args(parser):
+         type=str,
+     )
+     parser.add_argument("--grad-accumulate", default=1, type=int, action="store")
++    # CASMI26 local additions: fine-tuning schedule override and data subsets
++    parser.add_argument("--force-lr", default=False, action="store_true", help="override lr / decay / warmup of a loaded checkpoint")
++    parser.add_argument("--train-frac", default=1.0, type=float, help="random fraction of training spectra (seeded)")
++    parser.add_argument("--val-frac", default=1.0, type=float, help="random fraction of validation spectra (seeded)")
+ 
+     return parser
+ 
+@@ -169,6 +173,12 @@ def train_model():
+     train_df = df.iloc[train_inds]
+     val_df = df.iloc[val_inds]
+     test_df = df.iloc[test_inds]
++    if kwargs["train_frac"] < 1.0:
++        train_df = train_df.sample(frac=kwargs["train_frac"], random_state=kwargs["seed"])
++    if kwargs["val_frac"] < 1.0:
++        val_df = val_df.sample(frac=kwargs["val_frac"], random_state=kwargs["seed"])
++        test_df = test_df.sample(frac=kwargs["val_frac"], random_state=kwargs["seed"])
++    logging.info(f"spectra: train {len(train_df)} val {len(val_df)} test {len(test_df)}")
+ 
+ 
+     magma_folder = kwargs["magma_folder"]
+@@ -346,6 +356,12 @@ def train_model():
+     )
+     earlystop_callback = EarlyStopping(monitor=monitor, patience=3)
+     callbacks = [earlystop_callback, checkpoint_callback]
++    # CASMI26 local addition (2026-10-28, CG3): periodic step checkpoints (weights + hyper-parameters) for a held-out-structure
++    # early stop chosen outside training (src_v13/glacier_ckpt_path.py); inactive unless CASMI_CKPT_EVERY is set.
++    import os as _os
++    if _os.environ.get("CASMI_CKPT_EVERY"):
++        callbacks.append(ModelCheckpoint(dirpath=tb_path, filename="step{step}", every_n_train_steps=int(_os.environ["CASMI_CKPT_EVERY"]),
++                                         save_top_k=-1, save_weights_only=True))
+ 
+     trainer = pl.Trainer(
+         logger=[tb_logger, console_logger],
+@@ -378,6 +394,11 @@ def train_model():
+         model.magma_decay_steps = kwargs["magma_decay_steps"]
+         model.num_bins = kwargs["num_bins"]
+         model.upper_limit = kwargs["upper_limit"]
++        if kwargs["force_lr"]:
++            model.lr = kwargs["learning_rate"]
++            model.lr_decay_rate = kwargs["lr_decay_rate"]
++            model.warmup = kwargs["warmup"]
++            logging.info(f"forced lr {model.lr} decay {model.lr_decay_rate} warmup {model.warmup}")
+ 
+     if not kwargs["test_checkpoint"]:
+         if kwargs["debug_overfit"]:
+diff --git a/src/ms_pred/glacier/train_joint.py b/src/ms_pred/glacier/train_joint.py
+index 3b90862..b24cb15 100644
+--- a/src/ms_pred/glacier/train_joint.py
++++ b/src/ms_pred/glacier/train_joint.py
+@@ -56,6 +56,7 @@ def add_joint_train_args(parser):
+     parser.add_argument("--lr-decay-rate", default=0.7214, type=float)
+     parser.add_argument("--weight-decay", default=0.0, type=float)
+     parser.add_argument("--test-checkpoint", default="", action="store", type=str)
++    parser.add_argument("--init-checkpoint", default="", action="store", type=str)
+ 
+     # Model params
+     parser.add_argument("--hidden-size", default=512, type=int)
+@@ -265,6 +266,14 @@ def train_model():
+         num_bins=kwargs["num_bins"],
+     )
+ 
++    if kwargs.get("init_checkpoint"):
++        _ck = torch.load(kwargs["init_checkpoint"], map_location="cpu", weights_only=False)
++        _res = model.load_state_dict(_ck["state_dict"], strict=False)
++        logging.info(f"Initialized from {kwargs['init_checkpoint']}: missing={_res.missing_keys} unexpected={_res.unexpected_keys}")
++
++    if os.environ.get('GLACIER_MEM_FRAC') and torch.cuda.is_available():
++        torch.cuda.set_per_process_memory_fraction(float(os.environ['GLACIER_MEM_FRAC']))
++
+     # Create trainer
+     monitor = "val_loss"
+     if kwargs["debug"]:
+diff --git a/src/ms_pred/iceberg/train_gen.py b/src/ms_pred/iceberg/train_gen.py
+index e21ae73..6b4e8cb 100644
+--- a/src/ms_pred/iceberg/train_gen.py
++++ b/src/ms_pred/iceberg/train_gen.py
+@@ -17,6 +17,7 @@ import resource
+ rlimit = resource.getrlimit(resource.RLIMIT_NOFILE)
+ resource.setrlimit(resource.RLIMIT_NOFILE, (4096, rlimit[1]))
+ 
++import torch
+ import pytorch_lightning as pl
+ from pytorch_lightning import loggers as pl_loggers
+ from pytorch_lightning.callbacks.early_stopping import EarlyStopping
+@@ -72,6 +73,10 @@ def add_frag_train_args(parser):
+     parser.add_argument("--lr-decay-rate", default=1.0, action="store", type=float)
+     parser.add_argument("--weight-decay", default=0, action="store", type=float)
+     parser.add_argument("--test-checkpoint", default="", action="store", type=str)
++    # CASMI26 local additions: fine-tuning from pretrained weights and data subsets
++    parser.add_argument("--init-checkpoint", default="", action="store", type=str, help="load these weights before training (strict)")
++    parser.add_argument("--train-frac", default=1.0, type=float, help="random fraction of training spectra (seeded)")
++    parser.add_argument("--val-frac", default=1.0, type=float, help="random fraction of validation spectra (seeded)")
+ 
+     # Fix model params
+     parser.add_argument("--layers", default=3, action="store", type=int)
+@@ -154,6 +159,12 @@ def train_model():
+     train_df = df.iloc[train_inds]
+     val_df = df.iloc[val_inds]
+     test_df = df.iloc[test_inds]
++    if kwargs.get("train_frac", 1.0) < 1.0:
++        train_df = train_df.sample(frac=kwargs["train_frac"], random_state=kwargs["seed"])
++    if kwargs.get("val_frac", 1.0) < 1.0:
++        val_df = val_df.sample(frac=kwargs["val_frac"], random_state=kwargs["seed"])
++        test_df = test_df.sample(frac=kwargs["val_frac"], random_state=kwargs["seed"])
++    logging.info(f"spectra: train {len(train_df)} val {len(val_df)} test {len(test_df)}")
+ 
+     magma_folder = kwargs["magma_folder"]
+     num_workers = kwargs.get("num_workers", 0)
+@@ -246,6 +257,13 @@ def train_model():
+         add_hs=add_hs,
+     )
+ 
++    if kwargs.get("init_checkpoint"):
++        import pathlib
++        torch.serialization.add_safe_globals([(pathlib.PosixPath, 'pathlib.PosixPath')])
++        sd = torch.load(kwargs["init_checkpoint"], map_location="cpu", weights_only=False)["state_dict"]
++        model.load_state_dict(sd, strict=True)
++        logging.info(f"initialised from {kwargs['init_checkpoint']}")
++
+     # test_batch = next(iter(train_loader))
+     # outputs = model(test_batch['frag_graphs'], test_batch['root_graphs'],
+     #                test_batch['inds'])
+diff --git a/src/ms_pred/iceberg/train_inten.py b/src/ms_pred/iceberg/train_inten.py
+index 9c6e1e1..c83d625 100644
+--- a/src/ms_pred/iceberg/train_inten.py
++++ b/src/ms_pred/iceberg/train_inten.py
+@@ -52,6 +52,8 @@ def add_frag_train_args(parser):
+     parser.add_argument("--lr-decay-rate", default=1.0, action="store", type=float)
+     parser.add_argument("--weight-decay", default=0, action="store", type=float)
+     parser.add_argument("--test-checkpoint", default="", action="store", type=str)
++    # CASMI26 local addition: fine-tuning from pretrained weights
++    parser.add_argument("--init-checkpoint", default="", action="store", type=str, help="load these weights before training (strict)")
+ 
+     # Fix model params
+     parser.add_argument("--gnn-layers", default=3, action="store", type=int)
+@@ -254,6 +256,13 @@ def train_model():
+         ppm_tol=kwargs["ppm_tol"],
+     )
+ 
++    if kwargs.get("init_checkpoint"):
++        import pathlib
++        torch.serialization.add_safe_globals([(pathlib.PosixPath, 'pathlib.PosixPath')])
++        sd = torch.load(kwargs["init_checkpoint"], map_location="cpu", weights_only=False)["state_dict"]
++        model.load_state_dict(sd, strict=True)
++        logging.info(f"initialised from {kwargs['init_checkpoint']}")
++
+     # test_batch = next(iter(train_loader))
+ 
+     # Create trainer

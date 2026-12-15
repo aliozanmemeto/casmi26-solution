@@ -1,0 +1,60 @@
+stage	step	env	python_flag	deployed_chain	evidence	token	footer_table	output
+data	prep_structures	.venv	-I	yes	transcript:L792	prep_structures.py	-	structure tables
+data	prep_spectra	.venv	-I	yes	transcript:L873	prep_spectra.py	-	spectra tables
+data	prep_meta2	.venv	-I	yes	transcript:L886	prep_meta2.py	work/train_meta2.parquet	work/train_meta2.parquet
+data	make_splits	.venv	-I	yes	transcript:L1003	make_splits.py	work/splits.parquet	work/splits.parquet
+data	prep_train_fps	.venv	-I	yes	transcript:L1022	prep_train_fps.py	-	train fingerprints
+data	build_train_ds	.venv	-I	yes	transcript:L1048	build_train_ds.py	work/train_ds.parquet	work/train_ds.parquet
+data	build_peaks128	.venv	-I	yes	transcript:L1124	build_peaks128.py	-	peak arrays
+data	make_queries	.venv	-I	yes	transcript:L1277	make_queries.py	work/queries_H.parquet	work/queries_H.parquet, work/queries_R.parquet
+data	query subsets qR_c1 qR_c2 qH0 (inline)	.venv	-I	yes	transcript:L1679	qR_c1	work/qR_c1.parquet	work/qR_c1.parquet, qR_c2.parquet, qH0.parquet
+data	query subset qC1s (inline)	.venv	-I	yes	transcript:L4008	qC1s	work/qC1s.parquet	work/qC1s.parquet
+data	build_libindex	.venv	-I	yes	transcript:L1362	build_libindex.py	-	spectral library index
+data	prep_cv_prec_noise	.venv	-I	yes	transcript:L16529	prep_cv_prec_noise.py	-	CV precursor noise table
+db	prep_pubchem_1 (first run, source of the hard-negative pool)	.venv	-I	yes	transcript:L969	prep_pubchem_1.py	work/pubchem_filtered.parquet	work/pubchem_filtered.parquet
+db	prep_pubchem_1 (run behind structdb2)	.venv	-I	yes	transcript:L4480	prep_pubchem_1.py	-	PubChem step 1 table
+db	prep_pubchem_counts	.venv	-I	yes	transcript:L1516	prep_pubchem_counts.py	-	PubChem count tables
+db	prep_pubchem_2	.venv	-I	yes	transcript:L4489	prep_pubchem_2.py	-	work/pubchem_ik14_2.parquet
+db	build_structdb2	.venv	-I	yes	transcript:L4621	build_structdb2.py	-	work/structdb2
+db	precompute_maccs	.venv_kg	-I	yes	transcript:L5168	precompute_maccs.py	-	work/structdb2/f_maccs.npy
+db	precompute_npl	.venv_msp	-I	yes	transcript:L8627	precompute_npl.py	-	work/structdb2/f_npl.npy
+db	ds_structdb2 assembly	shell	n/a	yes	transcript:L4639	ds_structdb2	-	kaggle/ds_structdb2
+encoder	prep_hardneg2	.venv	-I	yes	transcript:L1395	prep_hardneg2.py	work/hn2_smiles.parquet	work/hn2_smiles.parquet, hn2_fp_packed.npy
+encoder	hn2_cids (inline) then awk	.venv	-I	yes	transcript:L15981	hn2_cids.txt	-	work/hn2_cids.txt, hn2_cid_ik14.tsv
+encoder	prep_hn_ik14	.venv	-I	yes	transcript:L16092	prep_hn_ik14.py	-	work/hn2_ik14_hash.npy
+encoder	coc_ik14_hash (inline)	.venv_kg	-I	yes	transcript:L31821	coc_ik14_hash	-	work/coc_ik14_hash.npy
+encoder	prep_db_target_fps	.venv	-I	yes	transcript:L22391	prep_db_target_fps.py	-	work/train_struct_fp_db_packed.npy
+encoder	train_encoder_v2 enc_v6c	.venv_msp	-I	yes	work/run_enc_v6c.sh:7	train_encoder_v2.py	-	work/enc_v6c/model.pt
+glacier	make_glacier_ds2 casmi_ft	.venv_msp	-I	yes	transcript:L2444	casmi_ft	-	ext/ms-pred/data/spec_datasets/casmi_ft
+glacier	make_glacier_ds2 casmi_ft3 --target 1000000	.venv_msp	-I	yes	transcript:L10252	--target 1000000	-	ext/ms-pred/data/spec_datasets/casmi_ft3
+glacier	MAGMa on casmi_ft	.venv_msp	no -I	yes	work/run_magma_ft.sh:6	run_magma.py	-	casmi_ft/magma_outputs
+glacier	MAGMa on casmi_ft3	.venv_msp	no -I	yes	work/run_magma_ft3.sh:6	run_magma.py	-	casmi_ft3/magma_outputs
+glacier	GLACIER fine-tune FT	.venv_msp	no -I	yes	work/run_glacier_ft.sh:6	train_joint.py	-	work/glacier_ft
+glacier	GLACIER fine-tune FT2	.venv_msp	no -I	yes	work/run_glacier_ft2.sh:6	train_joint.py	-	work/glacier_ft2
+glacier	GLACIER fine-tune FT3	.venv_msp	no -I	yes	work/run_glacier_ft3.sh:6	train_joint.py	-	work/glacier_ft3
+glacier	FT3 slim (inline)	.venv_msp	-I	yes	work/orch_ft3_eval.sh:8	glacier_ft3_slim	-	work/glacier_ft3_slim.ckpt
+dreams	embed_dreams	.venv_msp	-I	yes	transcript:L7145	embed_dreams.py	-	work/dreams_lib.npy
+dreams	DreaMS slim (inline)	.venv_msp	-I	yes	transcript:L7426	dreams_embedding_slim	-	work/dreams_embedding_slim.pt
+rankers	run_features window tables	.venv_msp	-I	yes	work/run_rebuild_v10.sh:30	run_features.py	work/win_v10_H_C1.parquet	work/win_v10_*.parquet
+rankers	train_stage1	.venv_kg	-I	yes	work/run_rebuild_v10.sh:36	train_stage1.py	-	work/stage1_v10
+rankers	run_features feature tables	.venv_msp	-I	yes	work/run_rebuild_v10.sh:42	run_features.py	work/feat8_v10_H_C2_orig.parquet	work/feat8_v10_*_orig.parquet
+rankers	fix_labels	.venv	-I	yes	work/run_rebuild_v10.sh:47	fix_labels.py	work/feat8_v10_H_C2.parquet	work/feat8_v10_*.parquet
+rankers	cv_ranker stage A	.venv_kg	-I	yes	work/run_rebuild_v10.sh:54	cv_ranker.py	work/oofA_v10.parquet	work/oofA_v10.parquet, work/rankerA_v10
+rankers	gen_stageB_data v13	.venv_msp	-I	yes	work/run_rebuild_v13.sh:64	gen_stageB_data.py	work/sb_v13.parquet	work/sb_v13.parquet
+rankers	run_glacier_sb v13	.venv_msp	no -I	yes	work/run_rebuild_v13.sh:70	run_glacier_sb.py	work/glsb_v13_new.parquet	work/glsb_v13_new.parquet
+rankers	train_stageB2 CV	.venv_msp	-I	yes	work/run_rebuild_v13.sh:79	train_stageB2.py	work/cvB2_v13_noc3l_scores.parquet	work/cvB2_v13_noc3l_scores.parquet
+rankers	train_stageB2 final fit	.venv_msp	-I	yes	work/run_rebuild_v13.sh:84	train_stageB2.py	-	work/rankerB2_v13_noc3l
+parent	parent dump	.venv_msp	-I	yes	work/run_pr_dump_v11.sh:12	gen_stageB_data.py	-	work/parent_ranker_v13/dump_v11.parquet
+parent	parent_ranker_label	.venv_msp	-I	yes	transcript:L46678	parent_ranker_label.py	-	work/parent_ranker_v13/dump_v11_labels.parquet
+parent	parent_ranker_train	.venv_msp	-I	yes	transcript:L46747	parent_ranker_train.py	-	work/parent_ranker_v13
+parentrr	parent_gl	.venv_msp	-I	yes	work/pg_1101/run2.sh:8	parent_gl.py	-	work/pg_1101 feature frame
+parentrr	read.py (diagnostic)	.venv	-I	no	work/pg_1101/after2.sh:4	read.py	-	work/pg_1101/read_full.log
+parentrr	fit.py	.venv_msp	-I	yes	work/pg_1101/after2.sh:5	fit.py	-	work/pg_1101/model/lgb.txt
+package	package_kaggle lib10	.venv_msp	-I	yes	work/package_v10.sh:20	--what lib10	-	kaggle/ds_lib10
+package	package_kaggle models v13t	.venv_msp	-I	yes	work/package_v13t.sh:22	package_kaggle.py	-	kaggle/ds_models13_v13t
+package	wheel downloads	.venv_msp	-m pip	yes	transcript:L2497	pip download	-	kaggle/ds_wheels
+check	local full run of kaggle_infer	.venv_msp	no -I	no	work/package_v13t.sh:33	kaggle_infer.py	-	work/localsub
+check	score_visible	.venv	-I	no	work/package_v13t.sh:36	score_visible.py	-	package gate
+check	compare_paired	.venv_kg	-I	no	work/run_rebuild_v13.sh:91	compare_paired.py	-	paired comparison output
+tools	Kaggle CLI	.venv	n/a	no	transcript:L8223	kaggle datasets version	-	dataset uploads
+inference	Kaggle kernel run of v13tan	kaggle	n/a	yes	work/kout/v13tan_check/casmi26-sub-v13tan.log:1	versions	-	hosted notebook runtime

@@ -1,0 +1,26 @@
+# kaggle/ds_structdb2 (dataset aliozanmemetoglu/casmi26-structdb): md5 manifest written 2026-11-06 22:57:50 CET by repro/recipe_manifest.sh
+# digest 71a0c5fdba7dd58491378509ce97ffe9 files 24 bytes 12564092101
+65c0f16c62808dfbba823c3f54d8d682	305	kaggle/ds_structdb2/dataset-metadata.json
+d31b1ef76cf82fc0cbf27e07eac2b082	180803456	kaggle/ds_structdb2/f_coc_annot.npy
+73be8b4355979314fc2ba8aeb921448b	361606784	kaggle/ds_structdb2/f_formula_id.npy
+11aaa040d52b52eafc3ce2d12915f365	90401792	kaggle/ds_structdb2/f_in_coc.npy
+2bb217cc9e41fe981ad8ef3c9d430778	90401792	kaggle/ds_structdb2/f_in_pc.npy
+2da237aeb684b8cf958151c8cd3b0347	90401792	kaggle/ds_structdb2/f_in_tr.npy
+c6f7d9ab4c5f82f463aa57bc84622b93	1898435072	kaggle/ds_structdb2/f_maccs.npy
+aff7d46eb771f28d82f308e02cbc6bb9	180803456	kaggle/ds_structdb2/f_n_cid.npy
+94ec71c4688f44d96f0562bc6d67ab1d	180803456	kaggle/ds_structdb2/f_n_coll.npy
+0d181cb3bd359b3db4445c05d410cdcb	180803456	kaggle/ds_structdb2/f_n_org.npy
+070296f812523454eb6f4ffe91757284	180803456	kaggle/ds_structdb2/f_n_patent.npy
+a129e29e82aaa1c3b11c7eba8252eca7	180803456	kaggle/ds_structdb2/f_n_pmid.npy
+947c41789125818e12aef4dcda3c3f40	180803456	kaggle/ds_structdb2/f_n_sid.npy
+b35f7bf6564a3e1c340e0dbaca6c1347	180803456	kaggle/ds_structdb2/f_n_syn.npy
+38f30c735b616c96319f1f810760e32e	361606784	kaggle/ds_structdb2/f_np_likeness.npy
+1044a0643a0b7cc7432cade83b4e52b0	361606784	kaggle/ds_structdb2/f_npl.npy
+812f87e46f31492c59b8cca33ad7c506	90401792	kaggle/ds_structdb2/f_tr_e180.npy
+3e9ee39bcd8554ebd1ed86c8015e214c	180803456	kaggle/ds_structdb2/f_tr_nlib.npy
+971699de8ce36f52ea62ac0f73932380	180803456	kaggle/ds_structdb2/f_tr_nspec.npy
+6c0b8399ade671a3acf1f82938a760b8	37510263	kaggle/ds_structdb2/formula_vocab.txt
+d300ce85180f02db828bc3841c7a4c65	1265623424	kaggle/ds_structdb2/ik14.npy
+521b3493b83882325d4bbeb271a461d6	723213440	kaggle/ds_structdb2/mono.npy
+ed7e40b1819f74c055ba3f445f49e3cd	4661634069	kaggle/ds_structdb2/smiles.bin
+d63f7c71fcedc62ff5efea248cef3582	723213448	kaggle/ds_structdb2/smiles_off.npy

@@ -1,0 +1,264 @@
+--- kaggle/ds_v13td/kaggle_infer.py
++++ kaggle/ds_v13te/kaggle_infer.py
+@@ -232,6 +232,73 @@
+     return nb
+ 
+ 
++# v13te S1 (2026-11-06; work/rt_1106/plan/memo.md section 2.1, md5 e6497622): CASMI_STRUCTDB_PREFETCH=1 starts prefetchd.py, a separate
++# read-only process that os.preads the structure-database pages stage A and the parent pools will touch (masses: the consensus_mass stage A
++# uses, in qs order), so their memory-mapped reads find them in the page cache. Output-neutral: the main process starts no thread for it,
++# never waits on it and only logs its state (start, 'prefetch M parity n/n' after stage A, its last log line before the generation pools,
++# its state at exit, when it is terminated). Default off: none of this runs (the run is the ds_v13td run).
++PREFETCH = os.environ.get('CASMI_STRUCTDB_PREFETCH', '0') == '1'
++_PF = {}   # daemon state (main process only)
++
++
++def _prefetch_start(qs):
++    """Masses of the molecules in qs order -> prefetch_M.npy, then the daemon (stdout and stderr -> prefetch.log). Never raises."""
++    try:
++        M = np.array([FZ.consensus_mass(sp)[0] if sp else np.nan for _, sp in qs], np.float64)
++        d = os.environ.get('CASMI_PREFETCH_DIR') or os.path.dirname(os.path.abspath(OUT))
++        mp, lp = os.path.join(d, 'prefetch_M.npy'), os.path.join(d, 'prefetch.log')
++        np.save(mp, M)
++        _PF.update(M=dict(zip([m_ for m_, _ in qs], M.tolist())), log=lp, owner=os.getpid())
++        with open(lp, 'wb') as fh:
++            _PF['p'] = subprocess.Popen([sys.executable, '-I', '-B', os.path.join(CODE, 'prefetchd.py'), STRUCTDB, mp,
++                                         os.path.join(RANKER_B, 'features.json')], stdin=subprocess.DEVNULL, stdout=fh, stderr=subprocess.STDOUT)
++        import atexit
++        atexit.register(_prefetch_stop)
++        log(f'structdb prefetch daemon started: pid {_PF["p"].pid} | molecules {len(M)}, with a mass {int(np.isfinite(M).sum())} | log {lp}')
++    except Exception as e:
++        log('structdb prefetch daemon not started:', type(e).__name__, str(e)[:200])
++
++
++def _prefetch_state():
++    """'daemon running|exit <code> | last line: <its last log line>'. Never raises."""
++    try:
++        p = _PF.get('p')
++        rc = p.poll() if p is not None else None
++        st = 'not started' if p is None else 'running' if rc is None else f'exit {rc}'
++        with open(_PF['log'], 'rb') as fh:
++            fh.seek(max(0, os.fstat(fh.fileno()).st_size - 8192))
++            tail = [x for x in fh.read().decode('utf-8', 'replace').splitlines() if x.strip()]
++        return f'daemon {st} | last line: {tail[-1] if tail else "-"}'
++    except Exception as e:
++        return f'state unknown ({type(e).__name__} {str(e)[:120]})'
++
++
++def _prefetch_parity(ctx):
++    """'prefetch M parity n/n': molecules whose stage-A mass equals the mass the daemon planned with."""
++    try:
++        n = sum(1 for mid, c in ctx.items() if _PF.get('M', {}).get(mid) == c['M'])
++        log(f'prefetch M parity {n}/{len(ctx)}')
++    except Exception as e:
++        log('prefetch M parity failed:', type(e).__name__, str(e)[:200])
++
++
++def _prefetch_stop():
++    """atexit, in the process that started the daemon only: terminate it if it still runs, then log its state."""
++    try:
++        p = _PF.get('p')
++        if p is None or os.getpid() != _PF.get('owner'):
++            return
++        if p.poll() is None:
++            p.terminate()
++            try:
++                p.wait(5)
++            except Exception:
++                p.kill(); p.wait(5)
++        log('structdb prefetch at exit:', _prefetch_state())
++    except Exception as e:
++        log('structdb prefetch stop failed:', type(e).__name__, str(e)[:200])
++
++
+ def _call_indexed(a):
+     f, i, x = a
+     try:
+@@ -241,14 +308,23 @@
+         return i, None
+ 
+ 
++def _oom_victim():
++    """verify F5: pool worker initializer (output-neutral)."""
++    try:
++        with open('/proc/self/oom_score_adj', 'w') as fh:
++            fh.write('1000')
++    except Exception:
++        pass
++
++
+ class Workers:
+     """fork Pool that survives a dead worker (OOM kill, segfault): map() waits at most `timeout` s; on timeout the pool is terminated
+     and recreated and None is returned, so a batch is retried or skipped instead of the run hanging until the Kaggle time limit."""
+     def __init__(self, n):
+-        self.n = n; self.pool = get_context('fork').Pool(n)
++        self.n = n; self.pool = get_context('fork').Pool(n, initializer=_oom_victim)
+ 
+     def _restart(self):
+-        self.pool.terminate(); self.pool.join(); self.pool = get_context('fork').Pool(self.n)
++        self.pool.terminate(); self.pool.join(); self.pool = get_context('fork').Pool(self.n, initializer=_oom_victim)
+ 
+     def map(self, f, items, chunksize=1, timeout=None):
+         if not items:
+@@ -418,17 +494,33 @@
+     for mid, rows in by.items():
+         sp = it[mid][6][:5]; sm = [r[0] for r in rows]; meta[mid] = (sp, rows, np.array([it[mid][3]['M'] - r[3] for r in rows]))
+         ents += gs.entries_for(mid, sp, sm)
+-    pred, failed = _glacier_predict_chunked(gs, ents); t2 = time.time(); n = 0; changed = []
+-    failed = set(failed)
++    pred, failed = _glacier_predict_chunked(gs, ents, deadline_h=PR_GL_DEADLINE_H); t2 = time.time(); n = 0; changed = []
++    failed = set(failed); keep = []; nerr = 0   # s1fix: molecules that keep the deployed parents (GLACIER failed or cut, re-rank error)
+     for mid, (sp, rows, dm) in meta.items():
+         if mid in failed:
++            keep.append(mid)
+             continue
+         try:
+             new = PR.rerank(model, rows, PR.similarities(mid, sp, [r[0] for r in rows], dm, pred), GP.N_DBPAR)
+             old = {r[0] for r in rows[:GP.N_DBPAR]}; changed.append(1 - len(old & {x[0] for x in new}) / max(len(new), 1)); it[mid][3]['dbp_pre'] = new; n += 1
+         except Exception as e:
+             print(f'parent re-rank failed for {mid}: {type(e).__name__} {str(e)[:200]}', flush=True)
++            keep.append(mid); nerr += 1
+     log(f'parent re-rank: {n} of {len(items)} molecules | pools {len(by)} in {t1 - t0:.0f}s | GLACIER entries {len(ents)} in {t2 - t1:.0f}s | failed {len(failed)} | mean share of top {GP.N_DBPAR} replaced {np.mean(changed) if changed else 0:.3f}')
++    if keep:   # s1fix (work/s1fold_1107/fix): their deployed parents come from the parent pools, so generation pool 1 does not recompute
++        # them (_prefetch_windows + db_edit_parents: 438 s CPU per 400 visible molecules locally, I/O-bound on Kaggle). rows (PR.parent_pool)
++        # are the ranking of genpool._db_edit_parents_lgb (same dbpar_candidates call, scores, z and stable order; no exclusion at inference)
++        # cut at PR.TOPK, so rows[:N_DBPAR] as (smiles, z) == GP.db_edit_parents(...) when PR.TOPK >= N_DBPAR and the molecule has encoder
++        # log-probabilities (db_edit_parents' 'lgb' branch). A molecule outside these conditions recomputes them in pool 1 as before.
++        nk = 0
++        for mid in keep:
++            try:
++                if PR.TOPK >= GP.N_DBPAR and it[mid][5] is not None and it[mid][3].get('dbp_pre') is None:
++                    it[mid][3]['dbp_pre'] = [(r[0], r[1]) for r in meta[mid][1][:GP.N_DBPAR]]; nk += 1
++            except Exception as e:
++                print(f'deployed parents not taken from the parent pool for {mid}: {type(e).__name__} {str(e)[:200]}', flush=True)
++        log(f'parent re-rank fallback: {nk} of {len(keep)} molecules (GLACIER failed or cut {len(keep) - nerr}, re-rank errors {nerr}) keep the '
++            f'deployed top {GP.N_DBPAR} from their parent pools (no recompute in generation pool 1); {len(keep) - nk} recompute them there')
+     return n
+ 
+ 
+@@ -471,6 +563,8 @@
+     if GP.DB_EDIT and GP.DBPAR_SCORE == 'lgb':   # v13: load the all-task parent ranker once, before the workers fork
+         GP.dbpar_preload(folds=False)
+     out = {}
++    if PREFETCH:   # v13te S1: the prefetch daemon's state before the pools it read for
++        log('structdb prefetch:', _prefetch_state())
+     log(f'generation pools: deadlines {GEN_DEADLINE_H} h / {GEN2_DEADLINE_H} h elapsed, stall {STALL_S:.0f}s, {WORKERS} workers')
+     with Workers(WORKERS) as pool:
+         try:   # optional: a failure here leaves every molecule on the deployed parent step
+@@ -624,6 +718,8 @@
+         qs = qs[:SMOKE_N]
+         log(f'commit run on the visible test (copies of training rows, never scored): full pipeline on {len(qs)} molecules, '
+             'popular-structure fallback for the rest; the hidden rerun processes every molecule')
++    if PREFETCH:   # v13te S1: structdb prefetch daemon for the molecules this run processes (never raises, never waited on)
++        _prefetch_start(qs)
+     enc, mol = load_encoder(ENC, len(vocab['ADDUCT_LIST']), len(vocab['INSTR']), dev)
+     feats = json.load(open(f'{RANKER}/features.json'))['features']
+     boosters = [lgb.Booster(model_file=f) for f in sorted(glob.glob(f'{RANKER}/lgb_seed*.txt'))]
+@@ -694,6 +790,8 @@
+                 raise RuntimeError(f'stage A failed for {n_failA[0]} of the first {len(chunk)} molecules; aborting (see traceback above)')
+     log('stage A done; molecules with a list', len(shortlists), '| failed', n_failA[0], '| lost to dead workers', n_lost,
+         '| without spectra or window or past the deadline', len(qs) - len(shortlists) - n_failA[0] - n_lost)
++    if PREFETCH:   # v13te S1
++        _prefetch_parity(ctx)
+     enc_g, mol_g = enc, mol
+     try:
+         gs = setup_glacier()
+@@ -726,6 +824,7 @@
+ 
+ 
+ GL_DEADLINE_H = float(os.environ.get('CASMI_GL_DEADLINE_H', '7.75'))   # v13s: GLACIER (full call and retry ladder) ends by this elapsed time
++PR_GL_DEADLINE_H = float(os.environ.get('CASMI_PR_GL_DEADLINE_H', str(GL_DEADLINE_H)))   # verify F2: parent re-rank GLACIER budget (elapsed h); unset = GL_DEADLINE_H as shipped
+ 
+ 
+ class _GlacierDeadline(Exception):
+@@ -736,51 +835,61 @@
+     raise _GlacierDeadline()
+ 
+ 
+-def _glacier_predict_chunked(gs, ents, chunk_mols=48):
++def _glacier_predict_chunked(gs, ents, chunk_mols=48, deadline_h=None):
+     """GLACIER predictions. Normal path: one call over all entries (batch composition as before). If it raises, fall back to
+     molecule chunks, each retried once in a single process; molecules of a chunk that still fails get no predictions (their
+     GLACIER features become those of unscorable spectra) instead of losing stage B for every molecule.
+-    v13s (2026-10-28, audit A3.4): the full call runs under a SIGALRM watchdog budgeted to GL_DEADLINE_H elapsed (a hung DataLoader
++    v13s (2026-10-28, audit A3.4): the full call runs under a SIGALRM watchdog budgeted to dl elapsed (a hung DataLoader
+     worker or a slow session can no longer run into Kaggle's 9 h kill), and the ladder checks the deadline before every chunk and
+     molecule; whatever is unfinished then gets no predictions. The normal path is unchanged (same single call, same batches)."""
+     import signal
+     by_mol = {}
+     for e in ents:
+         by_mol.setdefault(e[1].split('|')[0], []).append(e)
+-    left = T0 + GL_DEADLINE_H * 3600 - time.time()
++    dl = GL_DEADLINE_H if deadline_h is None else deadline_h   # verify F2: the parent re-rank passes its own budget
++    left = T0 + dl * 3600 - time.time()
+     if left <= 60:
+-        log(f'GLACIER deadline ({GL_DEADLINE_H} h elapsed) already reached: no GLACIER predictions for {len(by_mol)} molecules')
++        log(f'GLACIER deadline ({dl} h elapsed) already reached: no GLACIER predictions for {len(by_mol)} molecules')
+         return {}, list(by_mol)
+     old = signal.signal(signal.SIGALRM, _gl_alarm); signal.alarm(int(left))
+     try:
+         return gs.predict(ents), []
+     except _GlacierDeadline:
+-        log(f'GLACIER full call stopped at the deadline ({GL_DEADLINE_H} h elapsed): no GLACIER predictions for {len(by_mol)} molecules')
++        log(f'GLACIER full call stopped at the deadline ({dl} h elapsed): no GLACIER predictions for {len(by_mol)} molecules')
+         return {}, list(by_mol)
+     except Exception as e0:
+         log('GLACIER full-batch prediction failed, retrying in chunks:', type(e0).__name__, str(e0)[:200])
+     finally:
+         signal.alarm(0); signal.signal(signal.SIGALRM, old)
++    def _pred(part):   # verify F4: ladder calls run under the watchdog too; a _GlacierDeadline is an Exception, so the
++        left_ = T0 + dl * 3600 - time.time()   # existing handlers below end in failed.append via overdue(dl)
++        if left_ <= 1:
++            raise _GlacierDeadline()
++        old_ = signal.signal(signal.SIGALRM, _gl_alarm); signal.alarm(max(1, int(left_)))
++        try:
++            return gs.predict(part)
++        finally:
++            signal.alarm(0); signal.signal(signal.SIGALRM, old_)
+     mids = list(by_mol); pred = {}; failed = []
+     for c0 in range(0, len(mids), chunk_mols):
+-        if overdue(GL_DEADLINE_H):
++        if overdue(dl):
+             failed.extend(mids[c0:]); log(f'GLACIER ladder stopped at the deadline: {len(mids) - c0} molecules without predictions'); break
+         part = [e for m in mids[c0:c0 + chunk_mols] for e in by_mol[m]]
+         try:
+-            pred.update(gs.predict(part))
++            pred.update(_pred(part))
+         except Exception as e1:
+             w = gs.workers
+             try:
+                 gs.workers = 0
+-                pred.update(gs.predict(part))
++                pred.update(_pred(part))
+                 log('GLACIER chunk retried in-process after', type(e1).__name__)
+             except Exception as e2:
+                 log('GLACIER chunk failed, trying its molecules one by one:', type(e2).__name__, str(e2)[:200])
+                 for m in mids[c0:c0 + chunk_mols]:
+-                    if overdue(GL_DEADLINE_H):
++                    if overdue(dl):
+                         failed.append(m); continue
+                     try:
+-                        pred.update(gs.predict(by_mol[m]))
++                        pred.update(_pred(by_mol[m]))
+                     except Exception:
+                         failed.append(m)
+             finally:
+@@ -1293,7 +1402,8 @@
+     t0 = time.time()
+     try:
+         nchg = err2 = 0
+-        for mid, sl0 in st['pre'].items():
++        chk = visible_commit_run() or os.environ.get('CASMI_FPS_CHECK') == '1'   # verify F3: the hidden rerun's log is never read
++        for mid, sl0 in (st['pre'].items() if chk else ()):
+             try:
+                 s0 = apply_type_hedge(sl0, final_col) if HEDGE else sl0
+                 nchg += finalize(s0, col, twins.get(mid)) != rows.get(mid)
+@@ -1301,7 +1411,7 @@
+                 err2 += 1
+                 log('FPS: lists-changed check failed for', mid, type(e).__name__, str(e)[:160])
+         t_chk = time.time() - t0
+-        log(f"FPS: molecules {st['n']}, lists changed {nchg}, database rows scored {st['rows']}, f missing {st['miss']}, "
++        log(f"FPS: molecules {st['n']}, lists changed {nchg if chk else 'not checked'}, database rows scored {st['rows']}, f missing {st['miss']}, "
+             f"wall {st['wall'] + t_chk:.1f} s | errors {st['errs'] + err2}")
+         log(f"FPS detail: lam {FPS_LAM}, beta {FPS_BETA}, lw {list(FPS_LW)}, depth {FPS_DEPTH} | lists scored {st['scored']} "
+             f"(reordered {len(st['pre'])}), unchanged for a missing f {st['miss_lists']}, without database rows {st['nodb']}, "

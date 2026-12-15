@@ -1,0 +1,4 @@
+# kaggle/ds_dreams (dataset aliozanmemetoglu/casmi26-dreams): md5 manifest written 2026-11-06 22:58:04 CET by repro/recipe_manifest.sh
+# digest a6b7485d8875c4f3b7d94490f0c812aa files 2 bytes 4151703985
+9c6b924787aa5f09de5a6a2fa74149b4	305	kaggle/ds_dreams/dataset-metadata.json
+60140072d6a59088b501865c7d147652	4151703680	kaggle/ds_dreams/dreams_lib.npy

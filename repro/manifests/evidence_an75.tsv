@@ -1,0 +1,28 @@
+# AN .75 decision evidence (docs/RESULTS.md 'AN .75 kill test, pre-registered' 2026-11-05 01:47:35 CET and 'read: PASS' 01:49:25): the read
+# script, its log, its verification twin, and every input the read opens. Not needed to rebuild the kernel; needed to re-run the read.
+# written 2026-11-06 23:08:34 CET by work/repro_1106/update/hash_evidence.sh; columns md5, bytes, path
+fc4e1d4428fbfae3dae7d9d9725ce240	7994	work/an75_1105/an75_read.py
+7f2808f229a425dda85c4f53754515fa	7690	work/an75_1105/an75_read.log
+fc4e1d4428fbfae3dae7d9d9725ce240	7994	work/deep_1104/verify_1/v06_an_blend.py
+8486478eba68516c4d4c7f591cfbee3b	7720	work/deep_1104/verify_1/v06_an_blend.log
+c70695a38c17a46b8653faafe5deacbf	4839	work/sweep_1031/rd.py
+ca95b03b24b581d506973755954e3bec	5373	work/sweep_1031/sbblend.py
+c1dbc697b6743c85780e2ba71952f44c	972313	work/sl_1103/testlike/qmeta.parquet
+324475959115859a46283dea2893d833	28968587	work/deep_1104/transfer/npx_e180_meta_nolock.parquet
+1b28f7c9de54c1bd13515b5bb14feee6	2189640428	work/r3/cvB2_dep_onf_bag3_scores.parquet
+f1e399d4e7297caba10cda17030087bf	2189604246	work/r3/cvB2_dep_ono_bag3_scores.parquet
+5902ab8931adef217b3b1f014e2bd76f	2189629696	work/sweep_1031/sb/c63m_onf_bag3_scores.parquet
+9d84628b0d7af8816b2abcadc64aaf7f	2189593514	work/sweep_1031/sb/c63m_ono_bag3_scores.parquet
+c82e409c077268ef490aa6bf132f5343	2189648621	work/sweep_1031/sb/r800l_onf_bag3_scores.parquet
+1061bb0eb7652a5ba8f8d3deb0491424	2189612439	work/sweep_1031/sb/r800l_ono_bag3_scores.parquet
+1cd53b0075ac1a0c75fdf040a2e1e55b	2189665254	work/sweep_1031/sb/sig2_onf_bag3_scores.parquet
+7efaf65dad64036cff02c53ebf7afd92	2189629072	work/sweep_1031/sb/sig2_ono_bag3_scores.parquet
+# added 2026-11-06 23:09:52 CET: modules and tables the read opens through work/sweep_1031/rd.py -> work/final_1030/emax_1030.py (class3n_* only if rd.py line 49 runs)
+449cd51ccace6cadbde1e0388a090bd9	9515	work/final_1030/emax_1030.py
+b11532a5a9a96a18bef8935ae7b1a229	2061274	work/true_class.parquet
+b77b05f893adb9065dea9f3410396ceb	451154	work/truth_doc.parquet
+8ee356a6660c246069063fda0d8b7554	5302980	work/splits.parquet
+b53224832763041226e524156190bab9	75783	work/class3_reach_struct.parquet
+23fbf37044d13f2ba5cb42bbc191143e	1128620	work/flags_all/flags_qid.parquet
+ca14eabd3f5e73f27dab1a8183739952	35891	work/class3n_cells.parquet
+109194c5a73c4d43472caf0ec8aa30dd	29556	work/class3n_novel.parquet

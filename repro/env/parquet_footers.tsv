@@ -1,0 +1,21 @@
+table	created_by	pandas_version	rows
+work/train_meta2.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	2539608
+work/train_ds.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	2027199
+work/train_struct_rep.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	274195
+work/splits.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	274195
+work/queries_H.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	4668
+work/queries_R.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	12866
+work/qH0.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	2209
+work/qR_c1.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	3966
+work/qR_c2.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	3967
+work/qC1s.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	3050
+work/pubchem_filtered.parquet	Polars (python) version 2.0.0 (build 22a147de3d2bb2e44b97338a2510816c7105c9f2)		101685000
+work/hn2_smiles.parquet	Polars (python) version 2.0.0 (build 22a147de3d2bb2e44b97338a2510816c7105c9f2)		7119099
+work/in_msg.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	274195
+work/win_v10_H_C1.parquet	parquet-cpp-arrow version 23.0.1	2.3.3	2857850
+work/feat8_v10_H_C2_orig.parquet	parquet-cpp-arrow version 23.0.1	2.3.3	651649
+work/feat8_v10_H_C2.parquet	parquet-cpp-arrow version 26.0.0	3.1.0	651649
+work/oofA_v10.parquet	parquet-cpp-arrow version 23.0.1	2.3.3	4064669
+work/sb_v13.parquet	parquet-cpp-arrow version 23.0.1	2.3.3	9660508
+work/glsb_v13_new.parquet	parquet-cpp-arrow version 23.0.1	2.3.3	782485
+work/cvB2_v13_noc3l_scores.parquet	parquet-cpp-arrow version 23.0.1	2.3.3	8823463

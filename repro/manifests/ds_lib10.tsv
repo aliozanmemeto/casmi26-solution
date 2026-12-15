@@ -1,0 +1,13 @@
+# kaggle/ds_lib10 (dataset aliozanmemetoglu/casmi26-lib10): md5 manifest written 2026-11-06 22:57:54 CET by repro/recipe_manifest.sh
+# digest cbeefa7cbd8a173c4992428de3da2253 files 11 bytes 2723855582
+f212dcfe022e38e39d8858b9dabb78aa	100	kaggle/ds_lib10/dataset-metadata.json
+75fc885dfe87f9dee8528e336193559b	308895705	kaggle/ds_lib10/lib_frag.npz
+be1a508cea5b188cdf5d94cbb24a2314	293195289	kaggle/ds_lib10/lib_nl.npz
+0dcdf93dd412cf84546c96d32beeb624	506630560	kaggle/ds_lib10/spec_int.npy
+ce199fe567e98e19d8fb890d19fef14d	1013260992	kaggle/ds_lib10/spec_mz.npy
+c0189208a175da489578d595d0dabbbb	20317000	kaggle/ds_lib10/spec_off.npy
+6c2683dc55633e583b5bc37b435d3333	32467210	kaggle/ds_lib10/train_ds.parquet
+7540f514d080c0773c67ee5aa98c008c	116408505	kaggle/ds_lib10/train_meta2.parquet
+5aed051b60a911bf136228c3d7a6bec3	216339983	kaggle/ds_lib10/train_struct_fp_db_packed.npy
+a4b634a3c1f3ff3cc70f9cdc65cad44a	216339983	kaggle/ds_lib10/train_struct_fp_packed.npy
+3fa02783b0822e40949ef3f5539160e2	255	kaggle/ds_lib10/vocab.json

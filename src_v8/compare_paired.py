@@ -1,0 +1,245 @@
+"""Paired comparison of two CV score files (train_stageB2 --scores_out format: qkey, qid, cond, split, label, in_tr, in_pc, in_coc,
+n_sid, scoreB). Per query: reciprocal rank of the truth (0 beyond rank 25). Classes as in the test definition:
+class 1 = C1/C1s queries whose truth keeps library spectra, class 2 = C2 queries (orphan truths, which cannot occur in the test,
+removed), class 3 = C3. Reports per class (NP splits by default) mean A, mean B, paired difference with a bootstrap 95% CI that
+resamples structures (draws and conditions of one structure are not independent), Wilcoxon p and win/loss/tie counts; class 2 also
+reweighted to the expected popularity mix of real class-2 molecules (train_ranker_utils.SID_TARGET); and test-mix estimates.
+Usage: python compare_paired.py A.parquet B.parquet [--splits H_np,H_coc,R_nl] [--col_a scoreB --col_b scoreB]"""
+import sys, os, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np, pandas as pd
+from scipy.stats import wilcoxon
+from train_ranker_utils import SID_BINS, SID_TARGET
+
+MIXES = [(0.16, 0.30, 0.54), (0.16, 0.40, 0.44), (0.28, 0.20, 0.52)]
+
+
+_META = {}
+
+
+def load_scores(path, col, feats=''):
+    """Stage-B score file (train_stageB2 --scores_out), or - with feats - a stage-A out-of-fold file (qid, cond, db_idx, stageA)
+    joined with the label and prior columns of the feature tables it was computed on."""
+    cols = ['qkey', 'qid', 'cond', 'split', 'label', 'in_tr', 'in_pc', 'in_coc', 'n_sid', col]
+    if not feats:
+        return pd.read_parquet(path, columns=list(dict.fromkeys(cols)))
+    if feats not in _META:
+        from train_ranker_utils import _split_map
+        m = pd.concat([pd.read_parquet(f, columns=['qid', 'cond', 'db_idx', 'label', 'in_tr', 'in_pc', 'in_coc', 'n_sid'])
+                       for f in feats.split(',')], ignore_index=True)
+        m['split'] = m.qid.map(_split_map()); m['qkey'] = m.qid + '|' + m['cond'].astype(str)
+        _META[feats] = m
+    o = pd.read_parquet(path, columns=['qid', 'cond', 'db_idx', col])
+    d = _META[feats].merge(o, on=['qid', 'cond', 'db_idx'], how='inner')
+    return d[list(dict.fromkeys(cols))]
+
+
+def per_query(path, col, splits, feats=''):
+    d = load_scores(path, col, feats)
+    if splits:
+        d = d[d.split.isin(splits)]
+    t = d[d.label]
+    lib = t.groupby('qkey').in_tr.max().gt(0)
+    orph = set(t[t['cond'].isin(['C1', 'C1s', 'C2']) & (t.in_pc.fillna(0) <= 0) & (t.in_coc.fillna(0) <= 0) & (t.in_tr.fillna(0) <= 0)].qkey)
+    c2_qids = set(d.qid[d['cond'] == 'C2'])
+    dups = set(t[t['cond'].isin(['C1', 'C1s']) & (t.in_tr.fillna(0) <= 0) & t.qid.isin(c2_qids)].qkey)   # copies of C2 queries
+    rows = []
+    for qk, g in d.groupby('qkey', sort=False):
+        if qk in orph or qk in dups:
+            continue
+        cond = g['cond'].iloc[0]
+        if g.label.any():
+            s = g[col].values.astype(float); tv = s[g.label.values].max(); r = 1 + int((s > tv).sum())
+            rr = 1.0 / r if r <= 25 else 0.0; sid = float(g.n_sid.values[g.label.values][0])
+        else:
+            rr, sid = 0.0, np.nan
+        if cond in ('C1', 'C1s'):
+            cls = 'class1' if lib.get(qk, False) else 'class2'   # no library spectra left: behaves as class 2
+        elif cond == 'C2':
+            cls = 'class2'
+        elif cond == 'C3S':
+            cls = 'class3s'   # strict class 3 (every structure with Tanimoto >= 0.7 to the truth removed)
+        else:
+            cls = 'class3'
+        rows.append(dict(qkey=qk, struct=g.qid.iloc[0].rsplit('_', 1)[0], cls=cls, cond=cond, split=g.split.iloc[0], rr=rr, sid=sid))
+    out = pd.DataFrame(rows)
+    if len(out):
+        out['obscure'] = out.struct.map(_truth_doc()).eq(True).values
+    return out
+
+
+_DOC = {}
+
+
+def _truth_doc():
+    """struct -> obscure flag (truth documentation in the range of real class-2 molecules; build_truth_doc.py)."""
+    if 'm' not in _DOC:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'work', 'truth_doc.parquet')
+        _DOC['m'] = pd.read_parquet(f, columns=['struct', 'obscure']).set_index('struct').obscure if os.path.exists(f) else pd.Series(dtype=bool)
+    return _DOC['m']
+
+
+def _struct_codes(df):
+    codes, uniq = pd.factorize(df.struct)
+    return codes, len(uniq)
+
+
+def boot_mean_diff(df, n=3000, seed=0):
+    """95% CI of the pooled mean of d, resampling structures (draws and conditions of one structure are not independent)."""
+    codes, k = _struct_codes(df)
+    S = np.bincount(codes, weights=df.d.values, minlength=k); C = np.bincount(codes, minlength=k).astype(float)
+    rng = np.random.default_rng(seed)
+    W = rng.multinomial(k, np.full(k, 1.0 / k), size=n).astype(float)   # bootstrap counts per structure
+    return np.percentile((W @ S) / (W @ C), [2.5, 97.5])
+
+
+def boot_tw_diff(df, n=3000, seed=1):
+    """95% CI of the popularity-target-weighted class-2 difference (B - A), resampling structures."""
+    codes, k = _struct_codes(df)
+    b = pd.cut(df.sid, SID_BINS, labels=False).fillna(-1).astype(int).values
+    nb = len(SID_TARGET); w = np.asarray(SID_TARGET)
+    Sa = np.zeros((k, nb)); Sb = np.zeros((k, nb)); C = np.zeros((k, nb))
+    ok = b >= 0
+    np.add.at(Sa, (codes[ok], b[ok]), df.rr_a.values[ok]); np.add.at(Sb, (codes[ok], b[ok]), df.rr_b.values[ok]); np.add.at(C, (codes[ok], b[ok]), 1.0)
+    rng = np.random.default_rng(seed)
+    W = rng.multinomial(k, np.full(k, 1.0 / k), size=n).astype(float)
+    cnt = W @ C
+    ma = np.where(cnt > 0, (W @ Sa) / np.maximum(cnt, 1e-12), np.nan); mb = np.where(cnt > 0, (W @ Sb) / np.maximum(cnt, 1e-12), np.nan)
+    wm = np.where(np.isfinite(ma), w[None, :], 0.0)
+    da = np.nansum(ma * wm, 1) / wm.sum(1); db = np.nansum(mb * wm, 1) / wm.sum(1)
+    return np.percentile(db - da, [2.5, 97.5])
+
+
+def boot_J(m, e, n=3000, seed=2):
+    """Joint structure bootstrap of dJ = e1*dC1 + e2*dC2 (+ e3*dC3), with C2 plain (J_plain) or popularity-target-weighted (J_tw):
+    every replicate resamples structures once for all classes. Returns {name: (point, se, lo, hi)}."""
+    codes, k = _struct_codes(m)
+    rng = np.random.default_rng(seed)
+    W = rng.multinomial(k, np.full(k, 1.0 / k), size=n).astype(float)
+    ones = np.ones((1, k))
+
+    def cls_mean(mask):   # point estimate and bootstrap replicates of the class mean difference
+        S = np.bincount(codes[mask], weights=m.d.values[mask], minlength=k); C = np.bincount(codes[mask], minlength=k).astype(float)
+        return float(S.sum() / max(C.sum(), 1)), (W @ S) / np.maximum(W @ C, 1e-12)
+
+    def tw_mean(mask):
+        b = pd.cut(m.sid, SID_BINS, labels=False).fillna(-1).astype(int).values
+        ok = mask & (b >= 0); nb = len(SID_TARGET); w = np.asarray(SID_TARGET)
+        S = np.zeros((k, nb)); C = np.zeros((k, nb))
+        np.add.at(S, (codes[ok], b[ok]), m.d.values[ok]); np.add.at(C, (codes[ok], b[ok]), 1.0)
+        out = []
+        for Wm in (ones, W):
+            cnt = Wm @ C; mb = np.where(cnt > 0, (Wm @ S) / np.maximum(cnt, 1e-12), 0.0); wm = np.where(cnt > 0, w[None, :], 0.0)
+            out.append((mb * wm).sum(1) / np.maximum(wm.sum(1), 1e-12))
+        return float(out[0][0]), out[1]
+
+    cl = m.cls.values
+    p1, b1 = cls_mean(cl == 'class1'); p2, b2 = cls_mean(cl == 'class2'); q2, t2 = tw_mean(cl == 'class2')
+    obs = m.obscure.values.astype(bool) if 'obscure' in m else np.zeros(len(m), bool)
+    o2, ob2 = cls_mean((cl == 'class2') & obs) if ((cl == 'class2') & obs).any() else (np.nan, np.full(n, np.nan))
+    has3 = (cl == 'class3').any()
+    p3, b3 = cls_mean(cl == 'class3') if has3 else (0.0, np.zeros(n))
+    res = {}
+    for name, pt, bs in (('J_plain', e[0] * p1 + e[1] * p2 + e[2] * p3, e[0] * b1 + e[1] * b2 + e[2] * b3),
+                         ('J_tw', e[0] * p1 + e[1] * q2 + e[2] * p3, e[0] * b1 + e[1] * t2 + e[2] * b3),
+                         ('J_obs', e[0] * p1 + e[1] * o2 + e[2] * p3, e[0] * b1 + e[1] * ob2 + e[2] * b3)):
+        if not np.isfinite(pt):
+            continue
+        res[name] = (pt, float(bs.std()), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5)))
+    return res
+
+
+def tw(df, c):
+    """Popularity-target-weighted class-2 mean of column c."""
+    b = pd.cut(df.sid, SID_BINS, labels=False)
+    m = df.groupby(b)[c].mean().reindex(range(len(SID_TARGET)))
+    w = np.asarray(SID_TARGET)
+    ok = m.notna().values
+    return float(np.sum(w[ok] * m.values[ok]) / w[ok].sum())
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('a'); p.add_argument('b')
+    p.add_argument('--splits', default='H_np,H_coc,R_nl')
+    p.add_argument('--col_a', default='scoreB'); p.add_argument('--col_b', default='scoreB')
+    p.add_argument('--boot', type=int, default=3000)
+    p.add_argument('--oof_feats', default='', help='A and B are stage-A out-of-fold files (column stageA); labels from these tables')
+    p.add_argument('--oof_feats_b', default='', help='tables for B when they differ from A (e.g. rebuild check: v7 vs v8 OOF)')
+    p.add_argument('--b_only_zero', action='store_true', help='queries only in B score 0 for A (generation vs database-only: A cannot\n'
+                   'answer class-3 queries at all)')
+    p.add_argument('--ledger', default='', help='append one CSV row (tuning ledger) with the class and J differences')
+    p.add_argument('--id', default=''); p.add_argument('--block', default=''); p.add_argument('--variant', default='')
+    p.add_argument('--e', default='0.164,0.335,0.078', help='class weights e1,e2,e3 of J (public-LB units, refit from class probes)')
+    p.add_argument('--lockbox', default='exclude', choices=['exclude', 'only', 'all'],
+                   help='20%% of structures (md5("lockbox:" + struct) mod 5 == 0) are held out of tuning decisions')
+    a = p.parse_args()
+    splits = [s for s in a.splits.split(',') if s]
+    if a.oof_feats and a.col_a == 'scoreB':
+        a.col_a = a.col_b = 'stageA'
+    A = per_query(a.a, a.col_a, splits, a.oof_feats); B = per_query(a.b, a.col_b, splits, a.oof_feats_b or a.oof_feats)
+    if a.b_only_zero:   # class-3 queries exist only for the generating model; the other one ranks no candidate of theirs
+        extra = B[~B.qkey.isin(set(A.qkey))].copy()
+        A = pd.concat([A, extra.assign(rr=0.0)], ignore_index=True)
+    m = A.merge(B[['qkey', 'rr']], on='qkey', suffixes=('_a', '_b'))
+    m['d'] = m.rr_b - m.rr_a
+    import hashlib
+    lock = m.struct.map(lambda x: int(hashlib.md5(f'lockbox:{x}'.encode()).hexdigest()[:8], 16) % 5 == 0)
+    if a.lockbox != 'all':
+        m = m[~lock] if a.lockbox == 'exclude' else m[lock]
+    print(f'A = {a.a} [{a.col_a}]\nB = {a.b} [{a.col_b}]\npaired queries {len(m)} (A {len(A)}, B {len(B)}); splits {splits}; lockbox {a.lockbox}')
+    res = {}; row = dict(id=a.id, block=a.block, variant=a.variant, a=os.path.basename(a.a), b=os.path.basename(a.b), n=len(m),
+                         changed=round(float((m.d.abs() > 1e-12).mean()), 4))
+    if 'obscure' in m:
+        m['cls_obs'] = np.where((m.cls == 'class2') & m.obscure, 'class2_obs', '')
+    for cls in ['class1', 'class2', 'class2_obs', 'class3', 'class3s']:
+        x = m[m.cls_obs == cls] if cls == 'class2_obs' else m[m.cls == cls]
+        if not len(x):
+            continue
+        ci = boot_mean_diff(x, a.boot)
+        nz = x.d[x.d.abs() > 1e-12]
+        pv = wilcoxon(nz).pvalue if len(nz) > 10 else float('nan')
+        res[cls] = (x.rr_a.mean(), x.rr_b.mean())
+        row.update({f'd_{cls}': round(float(x.d.mean()), 5), f'd_{cls}_lo': round(float(ci[0]), 5), f'd_{cls}_hi': round(float(ci[1]), 5)})
+        print(f'{cls}: n={len(x)} A {x.rr_a.mean():.4f} B {x.rr_b.mean():.4f} diff {x.d.mean():+.4f} CI [{ci[0]:+.4f}, {ci[1]:+.4f}] '
+              f'W/L/T {int((x.d > 1e-12).sum())}/{int((x.d < -1e-12).sum())}/{int((x.d.abs() <= 1e-12).sum())} p={pv:.3g}')
+        if cls == 'class2':
+            ci2 = boot_tw_diff(x, a.boot)
+            row.update(d_class2_tw=round(tw(x, 'rr_b') - tw(x, 'rr_a'), 5), d_class2_tw_lo=round(float(ci2[0]), 5), d_class2_tw_hi=round(float(ci2[1]), 5))
+            res['class2_tw'] = (tw(x, 'rr_a'), tw(x, 'rr_b'))
+            print(f'   class2 popularity-target-weighted: A {tw(x, "rr_a"):.4f} B {tw(x, "rr_b"):.4f} diff {tw(x, "rr_b") - tw(x, "rr_a"):+.4f} CI [{ci2[0]:+.4f}, {ci2[1]:+.4f}]')
+    e = [float(x) for x in a.e.split(',')]
+    for name, (pt, se, lo, hi) in boot_J(m[m.cls.isin(['class1', 'class2', 'class3'])].reset_index(drop=True), e, a.boot).items():
+        print(f'{name} (e={a.e}{"" if (m.cls == "class3").any() else ", no class 3"}): dJ {pt:+.5f} SE {se:.5f} z {pt / max(se, 1e-12):+.2f} '
+              f'CI [{lo:+.5f}, {hi:+.5f}]')
+        row.update({f'd{name}': round(pt, 6), f'd{name}_se': round(se, 6), f'd{name}_z': round(pt / max(se, 1e-12), 3)})
+    if a.ledger:
+        import csv
+        new = not os.path.exists(a.ledger)
+        cols = ['id', 'block', 'variant', 'a', 'b', 'n', 'changed', 'dJ_plain', 'dJ_plain_se', 'dJ_plain_z', 'dJ_tw', 'dJ_tw_se', 'dJ_tw_z',
+                'd_class1', 'd_class1_lo', 'd_class1_hi', 'd_class2', 'd_class2_lo', 'd_class2_hi', 'd_class2_tw', 'd_class2_tw_lo',
+                'd_class2_tw_hi', 'd_class3', 'd_class3_lo', 'd_class3_hi', 'lockbox']
+        row['lockbox'] = a.lockbox
+        with open(a.ledger, 'a', newline='') as fh:
+            w = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore')
+            if new:
+                w.writeheader()
+            w.writerow(row)
+        print('ledger row appended to', a.ledger)
+        lo = a.ledger.replace('.csv', '_obs.csv'); newo = not os.path.exists(lo)
+        colo = ['id', 'block', 'variant', 'a', 'b', 'n', 'd_class2_obs', 'd_class2_obs_lo', 'd_class2_obs_hi', 'dJ_obs', 'dJ_obs_se', 'dJ_obs_z', 'lockbox']
+        with open(lo, 'a', newline='') as fh:
+            w = csv.DictWriter(fh, fieldnames=colo, extrasaction='ignore')
+            if newo:
+                w.writeheader()
+            w.writerow(row)
+    for s1, s2, s3 in MIXES:
+        if 'class1' in res and 'class2_tw' in res:
+            c3 = res.get('class3', (0.0, 0.0))
+            ea = s1 * res['class1'][0] + s2 * res['class2_tw'][0] + s3 * c3[0]
+            eb = s1 * res['class1'][1] + s2 * res['class2_tw'][1] + s3 * c3[1]
+            print(f'test-mix {s1:.2f}/{s2:.2f}/{s3:.2f} (class 2 target-weighted): A {ea:.4f} B {eb:.4f} diff {eb - ea:+.4f}')
+
+
+if __name__ == '__main__':
+    main()

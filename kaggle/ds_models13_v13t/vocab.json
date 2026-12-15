@@ -1,0 +1,1 @@
+{"ADDUCT_LIST": ["[M+H]+", "[M+NH4]+", "[M-H2O+H]+", "[M-2H2O+H]+", "[M+Na]+", "[M+K]+", "[M-H]-", "[M-H2O-H]-", "[M+CH2O2-H]-", "[M+Cl]-", "[M+C2H4O2-H]-", "[M]+", "[M-H2O]+", "[M+2H]2+"], "INSTR": ["timsTOF", "orbitrap", "qtof", "trap", "qqq", "other"]}

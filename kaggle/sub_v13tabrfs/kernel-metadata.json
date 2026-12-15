@@ -1,0 +1,26 @@
+{
+  "id": "aliozanmemetoglu/casmi26-sub-v13tabrfs",
+  "title": "casmi26 sub v13tabrfs",
+  "code_file": "sub.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "metric/rdkit-2026-3-3-wheel",
+    "aliozanmemetoglu/casmi26-structdb",
+    "aliozanmemetoglu/casmi26-lib10",
+    "aliozanmemetoglu/casmi26-models13t",
+    "aliozanmemetoglu/casmi26-wheels",
+    "aliozanmemetoglu/casmi26-dreams",
+    "aliozanmemetoglu/casmi26-v13te"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": [],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:9a6bcfda6d03b2cd9aa347ee8c1bae62043328ed0f4afe9bda014e4f8bbf9435",
+  "machine_shape": "NvidiaTeslaT4"
+}

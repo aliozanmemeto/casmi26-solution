@@ -1,0 +1,6 @@
+{
+  "title": "casmi26-structdb",
+  "id": "aliozanmemetoglu/casmi26-structdb",
+  "licenses": [{"name": "other"}],
+  "description": "Mass-sorted candidate structure DB (PubChem subset + COCONUT + CASMI26 train structures) with per-structure popularity counts. PubChem data courtesy of NCBI; COCONUT CC0."
+}

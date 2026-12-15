@@ -1,0 +1,47 @@
+{
+ "features": [
+  "z_oof",
+  "lrk",
+  "z_cos",
+  "z_ent",
+  "z_hyb",
+  "z_gain",
+  "cos",
+  "ent",
+  "hyb",
+  "gain"
+ ],
+ "topk": 300,
+ "params": {
+  "objective": "lambdarank",
+  "lambdarank_truncation_level": 80,
+  "learning_rate": 0.05,
+  "num_leaves": 15,
+  "min_data_in_leaf": 30,
+  "feature_fraction": 0.8,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 5,
+  "verbose": -1,
+  "num_threads": 6,
+  "label_gain": [
+   0,
+   1
+  ],
+  "seed": 0
+ },
+ "rounds": 200,
+ "tasks": 2293,
+ "importance": {
+  "z_oof": 0.1923,
+  "lrk": 0.0987,
+  "z_cos": 0.0153,
+  "z_ent": 0.0375,
+  "z_hyb": 0.5445,
+  "z_gain": 0.0281,
+  "cos": 0.0079,
+  "ent": 0.0091,
+  "hyb": 0.0471,
+  "gain": 0.0194
+ }
+}
